@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Justerion Collection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fff;
+    --ink: #000;
+    --grey: #5c5c5c;
+    --rule: #d6d6d6;
+    --red: #da291c;
+    --blue: #003da5;
+    --lcd: #ffb000;
+    --flag: #ffe27a;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --jost: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --dot: "DotGothic16", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  a, button, input, select { font: inherit; color: inherit; }
+
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  .wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ---------- header ---------- */
+  header { padding: 2.5rem 0 1.5rem; }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 7.5vw, 5.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .lede { margin: 0.9rem 0 0; max-width: 40rem; color: var(--grey); font-size: 1.1rem; }
+
+  .board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    margin-top: 1.75rem;
+    padding: 0.85rem 1.1rem;
+    background: var(--ink);
+    color: var(--lcd);
+    font-family: var(--dot);
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toolbar label { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 16rem; font-weight: 700; }
+
+  .toolbar input, .toolbar select {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper);
+    font-weight: 400;
+  }
+
+  .count { margin: 0; align-self: center; color: var(--grey); }
+
+  /* ---------- grid ---------- */
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 1.5rem 0 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+
+  .card { display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 0.75rem; }
+
+  .cover {
+    aspect-ratio: 4 / 5;
+    background: #f1f1f1;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .ph {
+    width: 100%;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid var(--rule);
+    background: #f1f1f1;
+  }
+
+  .ph strong { font-size: 1.3rem; line-height: 1.1; letter-spacing: -0.01em; }
+  .ph span { font-family: var(--dot); color: var(--grey); }
+
+  .spine { margin: 0.75rem 0 0; font-family: var(--dot); color: var(--grey); }
+  .spine mark { background: var(--flag); color: var(--ink); padding: 0 0.3rem; }
+
+  h2 { margin: 0.15rem 0 0; font-size: 1.45rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
+
+  .year { margin: 0.2rem 0 0; color: var(--grey); }
+
+  .credits { margin: 0.8rem 0 0; display: grid; gap: 0.35rem; font-size: 0.92rem; }
+  .credits div { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.5rem; }
+  .credits dt { color: var(--grey); }
+  .credits dd { margin: 0; }
+
+  /* ---------- rating ---------- */
+  .rating { margin-top: 0.9rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+  .rate { display: inline-flex; }
+
+  .pop {
+    --box: #d9d9d9;
+    --puff: #efefef;
+    --line: #8d8d8d;
+    padding: 0 0.1rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+  }
+
+  .pop.on { --box: var(--red); --puff: #ffd45c; --line: #000; }
+
+  .pop svg { width: 1.85rem; height: 2.15rem; display: block; }
+
+  .readout { font-family: var(--dot); color: var(--grey); }
+
+  /* ---------- price links ---------- */
+  .links { margin-top: auto; padding-top: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+  .btn {
+    padding: 0.35rem 0.65rem;
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .empty { padding: 3rem 0; font-size: 1.4rem; font-weight: 700; }
+
+  footer { padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--rule); color: var(--grey); font-size: 0.9rem; }
+  footer p { margin: 0 0 0.4rem; max-width: 60ch; }
+
+  .vh { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* ---------- Justerion: Criterion-style accents ---------- */
+  h1 { font-family: var(--jost); font-weight: 700; font-size: clamp(1.5rem, 4.4vw, 3.1rem); letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
+  .brand { display: flex; align-items: center; gap: 1.5rem; }
+  .mark { width: clamp(4.5rem, 11vw, 7.5rem); height: auto; flex: none; }
+  .lede { letter-spacing: 0.01em; }
+  header { padding-bottom: 0; }
+  .board { background: none; color: var(--ink); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 0.65rem 0; margin-top: 1.75rem; gap: 0.5rem 2.5rem; font-family: var(--jost); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+  .bands { display: grid; gap: 3px; margin-top: 3px; }
+  .bands i { display: block; height: 3px; background: var(--ink); }
+  .bands i:nth-child(2) { height: 1px; }
+  .bands i:nth-child(3) { height: 6px; }
+  .toolbar { border-top: 0; }
+  .toolbar label { font-family: var(--jost); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .toolbar input, .toolbar select { border-width: 1px; font-family: var(--sans); letter-spacing: 0; text-transform: none; }
+  .card { border-top: 0; padding-top: 0; }
+  .cover { position: relative; border: 1px solid var(--ink); }
+  .num { position: absolute; left: 0; bottom: 0; padding: 0.3rem 0.7rem; background: var(--ink); color: #fff; font-family: var(--jost); font-weight: 500; font-size: 0.85rem; letter-spacing: 0.12em; }
+  .num.flag { background: var(--flag); color: var(--ink); }
+  h2 { margin-top: 0.7rem; font-size: 1.35rem; }
+  .meta { margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey); }
+  .mpaa { border: 1px solid var(--ink); padding: 0.05rem 0.45rem; color: var(--ink); }
+  .blurb { margin: 0.7rem 0 0; font-size: 0.97rem; }
+  .credits { padding-top: 0.7rem; border-top: 1px solid var(--rule); }
+  .credits dt { font-family: var(--jost); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 0.2rem; }
+  .btn { border-width: 1px; font-family: var(--jost); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+  .readout { font-family: var(--jost); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  footer { border-top: 1px solid var(--ink); }
+  .foot { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.9rem; color: var(--ink); font-family: var(--jost); font-weight: 500; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+  .foot svg { width: 2.4rem; height: 2.4rem; }
+  @media (max-width: 520px) { .brand { gap: 1rem; } }
+  /* restore DotGothic16 accents */
+  .board { background: var(--ink); color: var(--lcd); border: 0; padding: 0.85rem 1.1rem; font-family: var(--dot); font-size: 1.25rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.2; }
+  .num { font-family: var(--dot); font-weight: 400; letter-spacing: 0.05em; font-size: 0.95rem; }
+  .readout { font-family: var(--dot); font-size: 1rem; letter-spacing: 0; text-transform: none; }
+  /* lighter summary board */
+  .board { background: #f2f2ef; color: var(--ink); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 0.7rem 0; gap: 0.4rem 0; font-size: 1.1rem; }
+  .board span { padding: 0 1.5rem; border-left: 1px solid var(--rule); }
+  .board span:first-child { padding-left: 1rem; border-left: 0; }
+  .bands i:nth-child(1) { height: 2px; }
+  .bands i:nth-child(3) { display: none; }
+  /* plain amber board: no panel, rules or stripes */
+  .board { background: none; border: 0; padding: 0; margin-top: 1.5rem; gap: 0.4rem 2.5rem; color: var(--lcd); }
+  .board span, .board span:first-child { padding: 0; border: 0; }
+  header { padding-bottom: 1.25rem; }
+  /* header: title block left, orange notes right; logo flush in the title line */
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+  .brand { display: block; }
+  .mark { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.24em; margin-right: 0.3em; }
+  .board { flex-direction: column; align-items: flex-end; text-align: right; margin: 0; gap: 0.15rem; }
+  /* uniform gallery: every card shares row lines across the grid */
+  @supports (grid-template-rows: subgrid) {
+    .grid { row-gap: 0; }
+    .card { display: grid; grid-template-rows: subgrid; grid-row: span 7; row-gap: 0; padding-bottom: 2rem; }
+  }
+  /* uniform meta line and placeholder clearance */
+  .meta { display: grid; grid-template-columns: auto 1fr; align-items: start; align-content: start; gap: 0.35rem 0.9rem; }
+  .mpaa { grid-column: 1 / -1; justify-self: start; }
+  .ph { padding-bottom: 3rem; }
+  .credits dd { min-width: 0; overflow-wrap: anywhere; }
+  /* inline orange notes, larger logo */
+  .board { flex-direction: row; align-items: baseline; text-align: left; gap: 0.2rem 1.75rem; }
+  .mark { width: 1.7em; height: 1.7em; vertical-align: -0.5em; margin-right: 0.15em; }
+  /* header grid: title row, then lede left and orange notes right on one line */
+  header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.6rem 2rem; }
+  .brand { display: contents; }
+  header h1 { grid-column: 1 / -1; }
+  header .lede { grid-column: 1; margin: 0; }
+  header .board { grid-column: 2; justify-self: end; }
+  @media (max-width: 640px) { header .lede, header .board { grid-column: 1 / -1; justify-self: start; } }
+  .mark { width: 2.1em; height: 2.1em; vertical-align: -0.3em; margin-right: 0.15em; }
+  /* orange notes back on the left, under the tagline */
+  header .lede { grid-column: 1 / -1; }
+  header .board { grid-column: 1 / -1; justify-self: start; text-align: left; margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+
+<svg class="vh" aria-hidden="true" focusable="false">
+  <symbol id="jmark" viewBox="0 0 100 100"><clipPath id="jclip"><path clip-rule="evenodd" d="M0 0H100V100H0Z M60 47L100 26V100H60Z"/></clipPath><g transform="rotate(20 50 50)"><g transform="translate(100 0) scale(-1 1)"><g clip-path="url(#jclip)"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="24"/></g></g></g></symbol>
+  <symbol id="popbox" viewBox="0 0 24 28">
+    <g fill="var(--puff)" stroke="var(--line)" stroke-width="0.8">
+      <circle cx="7" cy="8" r="4"/>
+      <circle cx="12" cy="6" r="4.5"/>
+      <circle cx="17" cy="8" r="4"/>
+      <circle cx="9.5" cy="10" r="3.5"/>
+      <circle cx="14.5" cy="10" r="3.5"/>
+    </g>
+    <path d="M4 11 L20 11 L18 26 L6 26 Z" fill="#fff"/>
+    <g fill="var(--box)">
+      <polygon points="4,11 7.2,11 8.4,26 6,26"/>
+      <polygon points="10.4,11 13.6,11 13.2,26 10.8,26"/>
+      <polygon points="16.8,11 20,11 18,26 15.6,26"/>
+    </g>
+    <path d="M4 11 L20 11 L18 26 L6 26 Z" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+        <h1><svg class="mark" viewBox="0 0 100 100" role="img" aria-label="Justerion Collection logo"><use href="#jmark"/></svg>The Justerion Collection</h1>
+        <p class="lede">One bookshelf of films on disc. Click the popcorn boxes to rate a title.</p>
+      </div>
+    <div class="board" aria-label="Collection summary">
+      <span>Shelf 1</span>
+      <span id="boardTotal">29 discs</span>
+      <span id="boardRated">0 rated</span>
+    </div>
+    
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <label>Find
+        <input id="q" type="search" placeholder="Title, director, cast, genre, or spine number" autocomplete="off">
+      </label>
+      <label>Sort
+        <select id="sortSelect">
+          <option value="shelf">Shelf order</option>
+          <option value="title">Title, A to Z</option>
+          <option value="year">Year, oldest first</option>
+          <option value="spine">Spine number</option>
+          <option value="rating">Your rating, highest first</option>
+        </select>
+      </label>
+      <p class="count" id="status" role="status"></p>
+    </div>
+
+    <ul class="grid" id="grid"></ul>
+    <div class="empty" id="empty" hidden>No title matches that search.</div>
+  </main>
+
+  <footer>
+    <div class="foot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg><span>The Justerion Collection</span></div>
+    <p>Ratings are saved in this browser only. Other visitors rate for themselves.</p>
+    <p>Price buttons open live searches: eBay shows sold listings and Amazon shows current retail.</p>
+    <p>Covers come from the img folder when present, otherwise from Wikipedia.</p>
+    <p>Set in Helvetica Neue and DotGothic16</p>
+  </footer>
+</div>
+
+<script>
+  /* One record per disc. Add a field here, then show it in cardHtml().
+     check: true marks a spine number that still needs verifying.
+     Cover images go in /img, named by the title slug, e.g. img/belle-de-jour.jpg
+     (or set cover: "img/other-name.jpg" on a record). */
+  const DISCS = [
+    { no: 1, title: "Three Films by Luis Buñuel", spine: "9001", sort: 9001, check: true, year: "1972–1977", y: 1972, wiki: "The Discreet Charm of the Bourgeoisie",
+      credits: [["Director", "Luis Buñuel"], ["Writers", "Luis Buñuel, Jean-Claude Carrière"], ["Cast", "Fernando Rey, Delphine Seyrig, Stéphane Audran"]] },
+    { no: 2, title: "Belle de Jour", spine: "593", sort: 593, year: "1967", y: 1967,
+      credits: [["Director", "Luis Buñuel"], ["Writers", "Luis Buñuel, Jean-Claude Carrière"], ["Cast", "Catherine Deneuve, Jean Sorel, Michel Piccoli"]] },
+    { no: 3, title: "The Exterminating Angel", spine: "459", sort: 459, year: "1962", y: 1962,
+      credits: [["Director", "Luis Buñuel"], ["Writers", "Luis Buñuel, Luis Alcoriza"], ["Cast", "Silvia Pinal, Enrique Rambal, Jacqueline Andere"]] },
+    { no: 4, title: "Stalker", spine: "888", sort: 888, year: "1979", y: 1979,
+      credits: [["Director", "Andrei Tarkovsky"], ["Writers", "Arkady and Boris Strugatsky"], ["Cast", "Alexander Kaidanovsky, Alisa Freindlich, Anatoly Solonitsyn"]] },
+    { no: 5, title: "Mirror", spine: "1084", sort: 1084, year: "1975", y: 1975,
+      credits: [["Director", "Andrei Tarkovsky"], ["Writers", "Aleksandr Misharin, Andrei Tarkovsky"], ["Cast", "Margarita Terekhova, Ignat Daniltsev, Alla Demidova"]] },
+    { no: 6, title: "Solaris", spine: "164", sort: 164, year: "1972", y: 1972,
+      credits: [["Director", "Andrei Tarkovsky"], ["Writers", "Friedrich Gorenstein, Andrei Tarkovsky"], ["Cast", "Donatas Banionis, Natalya Bondarchuk, Jüri Järvet"]] },
+    { no: 7, title: "Andrei Rublev", spine: "9002", sort: 9002, check: true, year: "1966", y: 1966,
+      credits: [["Director", "Andrei Tarkovsky"], ["Writers", "Andrei Konchalovsky, Andrei Tarkovsky"], ["Cast", "Anatoly Solonitsyn, Ivan Lapikov, Nikolai Grinko"]] },
+    { no: 8, title: "Ivan's Childhood", spine: "397", sort: 397, check: true, year: "1962", y: 1962,
+      credits: [["Director", "Andrei Tarkovsky"], ["Writers", "Mikhail Papava, Vladimir Bogomolov (story)"], ["Cast", "Nikolai Burlyaev, Valentin Zubkov, Evgeny Zharikov"]] },
+    { no: 9, title: "Tampopo", spine: "868", sort: 868, year: "1985", y: 1985,
+      credits: [["Director", "Jūzō Itami"], ["Writer", "Jūzō Itami"], ["Cast", "Tsutomu Yamazaki, Nobuko Miyamoto, Ken Watanabe"]] },
+    { no: 10, title: "Vengeance Is Mine", spine: "384", sort: 384, year: "1979", y: 1979,
+      credits: [["Director", "Shōhei Imamura"], ["Writer", "Masaru Baba"], ["Cast", "Ken Ogata, Rentarō Mikuni, Mitsuko Baishō"]] },
+    { no: 11, title: "Branded to Kill", spine: "38", sort: 38, year: "1967", y: 1967,
+      credits: [["Director", "Seijun Suzuki"], ["Writers", "Hachirō Guryū (collective pseudonym)"], ["Cast", "Jō Shishido, Mariko Ogawa, Kōji Nanbara"]] },
+    { no: 12, title: "Tokyo Drifter", spine: "39", sort: 39, year: "1966", y: 1966,
+      credits: [["Director", "Seijun Suzuki"], ["Writer", "Yasunori Kawauchi"], ["Cast", "Tetsuya Watari, Chieko Matsubara, Hideaki Nitani"]] },
+    { no: 13, title: "In the Realm of the Senses", spine: "466", sort: 466, year: "1976", y: 1976,
+      credits: [["Director", "Nagisa Ōshima"], ["Writer", "Nagisa Ōshima"], ["Cast", "Tatsuya Fuji, Eiko Matsuda"]] },
+    { no: 14, title: "Demon Pond", spine: "1237", sort: 1237, year: "1979", y: 1979,
+      credits: [["Director", "Masahiro Shinoda"], ["Source", "Play by Kyōka Izumi"], ["Cast", "Tamasaburō Bandō, Go Katō"]] },
+    { no: 15, title: "House", spine: "539", sort: 539, year: "1977", y: 1977,
+      credits: [["Director", "Nobuhiko Obayashi"], ["Writer", "Chiho Katsura"], ["Cast", "Kimiko Ikegami, Miki Jinbo, Yōko Minamida"]] },
+    { no: 16, title: "Kuroneko", spine: "584", sort: 584, year: "1968", y: 1968,
+      credits: [["Director", "Kaneto Shindō"], ["Writer", "Kaneto Shindō"], ["Cast", "Nobuko Otowa, Kiwako Taichi, Kei Satō"]] },
+    { no: 17, title: "Onibaba", spine: "226", sort: 226, year: "1964", y: 1964,
+      credits: [["Director", "Kaneto Shindō"], ["Writer", "Kaneto Shindō"], ["Cast", "Nobuko Otowa, Jitsuko Yoshimura, Kei Satō"]] },
+    { no: 18, title: "Kwaidan", spine: "90", sort: 90, year: "1964", y: 1964,
+      credits: [["Director", "Masaki Kobayashi"], ["Writer", "Yōko Mizuki"], ["Cast", "Rentarō Mikuni, Michiyo Aratama, Tatsuya Nakadai"]] },
+    { no: 19, title: "Harakiri", spine: "302", sort: 302, year: "1962", y: 1962,
+      credits: [["Director", "Masaki Kobayashi"], ["Writer", "Shinobu Hashimoto"], ["Cast", "Tatsuya Nakadai, Shima Iwashita, Akira Ishihama"]] },
+    { no: 20, title: "The Human Condition", spine: "480", sort: 480, year: "1959–1961", y: 1959,
+      credits: [["Director", "Masaki Kobayashi"], ["Writer", "Zenzō Matsuyama"], ["Cast", "Tatsuya Nakadai, Michiyo Aratama, Ineko Arima"]] },
+    { no: 21, title: "Antonio Gaudí", spine: "425", sort: 425, year: "1984", y: 1984,
+      credits: [["Director", "Hiroshi Teshigahara"], ["Music", "Tōru Takemitsu"]] },
+    { no: 22, title: "Woman in the Dunes", spine: "394", sort: 394, year: "1964", y: 1964,
+      credits: [["Director", "Hiroshi Teshigahara"], ["Writer", "Kōbō Abe"], ["Cast", "Eiji Okada, Kyōko Kishida"]] },
+    { no: 23, title: "The Ballad of Narayama", spine: "645", sort: 645, year: "1983", y: 1983,
+      credits: [["Director", "Shōhei Imamura"], ["Writer", "Shōhei Imamura"], ["Cast", "Ken Ogata, Sumiko Sakamoto"]] },
+    { no: 24, title: "Gate of Hell", spine: "653", sort: 653, check: true, year: "1953", y: 1953,
+      credits: [["Director", "Teinosuke Kinugasa"], ["Writer", "Teinosuke Kinugasa"], ["Cast", "Kazuo Hasegawa, Machiko Kyō, Isao Yamagata"]] },
+    { no: 25, title: "Three Outlaw Samurai", spine: "596", sort: 596, year: "1964", y: 1964,
+      credits: [["Director", "Hideo Gosha"], ["Writers", "Hideo Gosha, Keiichi Abe, Kei Tasaka"], ["Cast", "Tetsurō Tamba, Isamu Nagato, Mitsuo Hamada"]] },
+    { no: 26, title: "The Sword of Doom", spine: "280", sort: 280, year: "1966", y: 1966,
+      credits: [["Director", "Kihachi Okamoto"], ["Writer", "Shinobu Hashimoto"], ["Cast", "Tatsuya Nakadai, Toshirō Mifune, Michiyo Aratama"]] },
+    { no: 27, title: "Samurai Trilogy", spine: "14–16", sort: 14, year: "1954–1956", y: 1954, wiki: "Samurai I: Musashi Miyamoto",
+      credits: [["Director", "Hiroshi Inagaki"], ["Source", "Novel by Eiji Yoshikawa"], ["Cast", "Toshirō Mifune, Kōji Tsuruta, Kaoru Yachigusa"]] },
+    { no: 28, title: "The Complete Lady Snowblood", spine: "790–791", sort: 790, year: "1973–1974", y: 1973, wiki: "Lady Snowblood 1973 film",
+      credits: [["Director", "Toshiya Fujita"], ["Source", "Manga by Kazuo Koike"], ["Cast", "Meiko Kaji, Toshio Kurosawa"]] },
+    { no: 29, title: "Lone Wolf and Cub", spine: "841", sort: 841, check: true, year: "1972–1974", y: 1972, wiki: "Lone Wolf and Cub: Sword of Vengeance",
+      credits: [["Directors", "Kenji Misumi, Buichi Saitō, Yoshiyuki Kuroda"], ["Source", "Manga by Kazuo Koike and Goseki Kojima"], ["Cast", "Tomisaburō Wakayama, Akihiro Tomikawa"]] }
+  ];
+
+
+  /* Genre, MPAA rating and blurb per disc, keyed by shelf number. */
+  const EXTRA = {
+    1: ["Surrealist satire", "Mixed", "Three films in which dinner is never served, the bourgeoisie never behave, and Fernando Rey is endlessly inconvenienced by his own desires. Buñuel mocks polite society the way other directors use a firehose."],
+    2: ["Psychological drama", "R", "Catherine Deneuve spends her afternoons at a brothel and her evenings being impeccably polite, which is the real scandal. Surrealism has never been this well tailored."],
+    3: ["Surrealist black comedy", "Not Rated", "A dinner party where nobody can leave the drawing room and nobody can say why. Etiquette collapses faster than the plumbing."],
+    4: ["Science fiction", "Not Rated", "A guide walks two clients into a forbidden Zone to find a room that grants wishes. Nobody gets what they want, and the walk takes three hours. The best hike you will never recommend."],
+    5: ["Experimental drama", "Not Rated", "Memory, childhood and Soviet history stitched together by a director who refuses to explain a single transition. A family photo album that argues back."],
+    6: ["Science fiction", "Not Rated", "A psychologist is sent to a failing space station and finds his late wife waiting for him. Grief, unsolicited. Pack tissues and a plausible explanation."],
+    7: ["Historical drama", "Not Rated", "A monk-painter wanders medieval Russia for three hours learning that art is hard and the Tatars are worse. The bell-casting finale is the most stressful group project ever filmed."],
+    8: ["War drama", "Not Rated", "A twelve-year-old fights the war with ferocious commitment while the adults run out of reasons. Tarkovsky’s debut: the war movie where the best scenes are the dreams."],
+    9: ["Comedy", "R", "A truck driver helps a widow perfect her noodle shop in a film that treats ramen as a martial art. Arrive hungry, leave starving, with strong opinions about broth."],
+    10: ["Crime drama", "Not Rated", "A man commits his crimes with the calm of someone filing taxes, and the film refuses to offer a single excuse for him. True crime with the sympathy surgically removed."],
+    11: ["Yakuza thriller", "Not Rated", "A hitman with a rice-sniffing habit botches one job and becomes the target. The studio fired Suzuki for making something nobody understood, which is the best review it could have gotten."],
+    12: ["Yakuza musical", "Not Rated", "A gangster wanders Japan in a powder-blue suit, occasionally singing, while the color palette does most of the acting."],
+    13: ["Erotic drama", "Not Rated", "A passion so total it leaves both lovers, and the audience, with no safe exits. Still too much for most dinner conversations."],
+    14: ["Fantasy", "Not Rated", "A village must keep ringing a bell or the dragon in the pond gets loose. Civilization, it turns out, depends on one person with a bell and no vacation days."],
+    15: ["Horror comedy", "Not Rated", "Seven schoolgirls visit an aunt’s house, and the house, being a house, has opinions. Obayashi built it from his young daughter’s ideas of what is scary, then said yes to all of them."],
+    16: ["Ghost story", "Not Rated", "Two women return from the grave to hunt samurai, and they brought cat energy."],
+    17: ["Horror", "Not Rated", "Two women survive a war by killing passing samurai and selling their armor, until a mask proves scarier than either of them. The pampas grass is the real villain."],
+    18: ["Horror anthology", "Not Rated", "Four ghost stories, each more elegant than the last, proving that Japanese ghosts are better dressed than their victims."],
+    19: ["Samurai drama", "Not Rated", "A ronin asks a feudal house for a dignified place to die and uses the wait to dismantle the whole code of honor. Possibly the most polite film ever made about institutional hypocrisy."],
+    20: ["War epic", "Not Rated", "Nine hours of one man trying to remain decent in a world determined to prevent it. Long, devastating, and best watched in installments."],
+    21: ["Documentary", "Not Rated", "No narrator, almost no talking, just Gaudí’s buildings and Takemitsu’s score. Proof that architecture can be an action movie if you give it a camera."],
+    22: ["Psychological thriller", "Not Rated", "A bug collector is trapped in a sandpit with a woman, and his escape attempts grow steadily less urgent. The most claustrophobic beach movie ever made."],
+    23: ["Drama", "Not Rated", "In a poor village, tradition says the old go up the mountain to die. One mother is thoroughly ready for her trip. Her family is not, and the crows are."],
+    24: ["Historical drama", "Not Rated", "A samurai wins a war and wants the one woman he cannot have, which goes exactly as well as it sounds. Gorgeous color, terrible decisions."],
+    25: ["Samurai action", "Not Rated", "Three masterless samurai, one hostage situation, and a rapidly shifting idea of who the villains are. Rarely has unemployment been this violent."],
+    26: ["Samurai action", "Not Rated", "Tatsuya Nakadai plays a swordsman so cold that the film simply stops mid-fight and leaves you to think about what you have done."],
+    27: ["Samurai epic", "Not Rated", "Toshirō Mifune turns a wild young brawler into Japan’s most famous swordsman, one scowl at a time. Self-improvement, with considerably more bloodshed."],
+    28: ["Revenge thriller", "Not Rated", "A girl is born in prison to avenge her mother and trains with the dedication of a postdoc. Stylish, bloody, and an influential template for revenge cinema."],
+    29: ["Samurai action", "Not Rated", "A disgraced executioner and his toddler son wander Japan as assassins for hire, pushing a baby cart rigged like a siege weapon. The most dangerous stroller in cinema."]
+  };
+  DISCS.forEach(d => { const e = EXTRA[d.no]; d.genre = e[0]; d.mpaa = e[1]; d.blurb = e[2]; });
+
+  const KEY = "the-shelf-ratings-v1";
+  const gridEl = document.getElementById("grid");
+  const qEl = document.getElementById("q");
+  const sortEl = document.getElementById("sortSelect");
+  const statusEl = document.getElementById("status");
+  const emptyEl = document.getElementById("empty");
+
+  let ratings = {};
+  try { ratings = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { ratings = {}; }
+  function saveRatings() { try { localStorage.setItem(KEY, JSON.stringify(ratings)); } catch (e) { /* storage blocked */ } }
+
+  /* Poster fallback: when img/<slug>.jpg is missing, ask Wikipedia for the film's poster.
+     Results are cached in this browser so each title is looked up once. */
+  const POSTER_KEY = "the-shelf-posters-v1";
+  let posterCache = {};
+  try { posterCache = JSON.parse(localStorage.getItem(POSTER_KEY) || "{}"); } catch (e) { posterCache = {}; }
+  function savePosters() { try { localStorage.setItem(POSTER_KEY, JSON.stringify(posterCache)); } catch (e) { /* storage blocked */ } }
+
+  async function wikiPoster(d) {
+    const s = slug(d.title);
+    if (s in posterCache) return posterCache[s] || null;
+    const term = d.wiki || (d.title + " " + d.y + " film");
+    const url = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+      encodeURIComponent(term) + "&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*";
+    try {
+      const res = await fetch(url);
+      const json = await res.json();
+      const pages = Object.values((json.query || {}).pages || {}).sort((a, b) => a.index - b.index);
+      const hit = pages.find(p => p.thumbnail);
+      const found = hit ? hit.thumbnail.source : "";
+      posterCache[s] = found;
+      savePosters();
+      return found || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function linksFor(d) {
+    const term = encodeURIComponent(d.title + " Criterion Collection blu-ray");
+    const ebay = "https://www.ebay.com/sch/i.html?_nkw=" + term + "&LH_Sold=1&LH_Complete=1";
+    const amazon = "https://www.amazon.com/s?k=" + term + "&i=movies-tv";
+    const t = esc(d.title);
+    return '<a class="btn" href="' + ebay + '" target="_blank" rel="noopener" aria-label="eBay sold listings for ' + t + '">eBay sold</a>' +
+           '<a class="btn" href="' + amazon + '" target="_blank" rel="noopener" aria-label="Amazon results for ' + t + '">Amazon</a>';
+  }
+
+  function rateHtml(d) {
+    const s = slug(d.title);
+    let boxes = "";
+    for (let v = 1; v <= 5; v++) {
+      boxes += '<button type="button" class="pop" role="radio" aria-checked="false" data-v="' + v +
+               '" aria-label="' + v + (v === 1 ? " box" : " boxes") + '"><svg aria-hidden="true"><use href="#popbox"/></svg></button>';
+    }
+    return '<div class="rating"><div class="rate" role="radiogroup" data-slug="' + s +
+           '" aria-label="Your rating for ' + esc(d.title) + '">' + boxes +
+           '</div><span class="readout" data-readout="' + s + '">Rate Me!</span></div>';
+  }
+
+  function cardHtml(d) {
+    const s = slug(d.title);
+    const src = d.cover || ("img/" + s + ".jpg");
+    const credits = d.credits.map(c => "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>").join("");
+    return '<li class="card" data-slug="' + s + '">' +
+      '<div class="cover"><img src="' + esc(src) + '" alt="Cover of ' + esc(d.title) + '" loading="lazy" data-slug="' + s + '" data-title="' + esc(d.title) + '" data-spine="' + esc(d.spine) + '">' +
+      '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span></div>' +
+      '<h2>' + esc(d.title) + '</h2>' +
+      '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span></p>' +
+      '<p class="blurb">' + esc(d.blurb) + '</p>' +
+      '<dl class="credits">' + credits + '</dl>' +
+      rateHtml(d) +
+      '<div class="links">' + linksFor(d) + '</div>' +
+    '</li>';
+  }
+
+  function paint(group, value) {
+    group.querySelectorAll(".pop").forEach(b => {
+      const v = Number(b.dataset.v);
+      b.classList.toggle("on", v <= value);
+      b.setAttribute("aria-checked", String(v === ratings[group.dataset.slug]));
+    });
+  }
+
+  function paintReadout(s) {
+    const el = gridEl.querySelector('[data-readout="' + s + '"]');
+    if (el) el.textContent = ratings[s] ? ratings[s] + " of 5" : "Rate Me!";
+  }
+
+  function updateBoard() {
+    const n = Object.keys(ratings).filter(k => ratings[k] > 0 && DISCS.some(d => slug(d.title) === k)).length;
+    document.getElementById("boardRated").textContent = n + " rated";
+    document.getElementById("boardTotal").textContent = DISCS.length + " discs";
+  }
+
+  function sortList(list) {
+    const mode = sortEl.value;
+    const r = d => ratings[slug(d.title)] || 0;
+    const by = {
+      shelf: (a, b) => a.no - b.no,
+      title: (a, b) => a.title.localeCompare(b.title),
+      year: (a, b) => a.y - b.y || a.no - b.no,
+      spine: (a, b) => a.sort - b.sort,
+      rating: (a, b) => r(b) - r(a) || a.no - b.no
+    };
+    return list.sort(by[mode]);
+  }
+
+  function render() {
+    const q = qEl.value.trim().toLowerCase();
+    const list = sortList(DISCS.filter(d => {
+      if (!q) return true;
+      const hay = (d.title + " " + d.spine + " " + d.year + " " + (d.genre || "") + " " + (d.mpaa || "") + " " + (d.blurb || "") + " " + d.credits.map(c => c[1]).join(" ")).toLowerCase();
+      return hay.includes(q);
+    }));
+
+    gridEl.innerHTML = list.map(cardHtml).join("");
+
+    gridEl.querySelectorAll(".rate").forEach(g => { paint(g, ratings[g.dataset.slug] || 0); paintReadout(g.dataset.slug); });
+
+    gridEl.querySelectorAll("img").forEach(img => {
+      img.addEventListener("error", async () => {
+        if (!img.dataset.tried) {
+          img.dataset.tried = "1";
+          const d = DISCS.find(x => slug(x.title) === img.dataset.slug);
+          const found = d ? await wikiPoster(d) : null;
+          if (found) { img.src = found; return; }
+        }
+        const ph = document.createElement("div");
+        ph.className = "ph";
+        ph.innerHTML = "<strong>" + esc(img.dataset.title) + "</strong><span>Criterion " + esc(img.dataset.spine) + "</span>";
+        img.replaceWith(ph);
+      });
+    });
+
+    emptyEl.hidden = list.length > 0;
+    statusEl.textContent = list.length === DISCS.length ? DISCS.length + " discs" : list.length + " of " + DISCS.length + " discs";
+    updateBoard();
+  }
+
+  gridEl.addEventListener("click", e => {
+    const btn = e.target.closest(".pop");
+    if (!btn) return;
+    const group = btn.closest(".rate");
+    const s = group.dataset.slug;
+    const v = Number(btn.dataset.v);
+    if (ratings[s] === v) { delete ratings[s]; } else { ratings[s] = v; }
+    saveRatings();
+    paint(group, ratings[s] || 0);
+    paintReadout(s);
+    updateBoard();
+    if (sortEl.value === "rating") render();
+  });
+
+  gridEl.addEventListener("mouseover", e => {
+    const btn = e.target.closest(".pop");
+    if (btn) paint(btn.closest(".rate"), Number(btn.dataset.v));
+  });
+
+  gridEl.addEventListener("mouseout", e => {
+    const group = e.target.closest(".rate");
+    if (group && !group.contains(e.relatedTarget)) paint(group, ratings[group.dataset.slug] || 0);
+  });
+
+  qEl.addEventListener("input", render);
+  sortEl.addEventListener("change", render);
+
+  render();
+</script>
+</body>
+</html>

@@ -230,7 +230,7 @@
   /* uniform gallery: every card shares row lines across the grid */
   @supports (grid-template-rows: subgrid) {
     .grid { row-gap: 0; }
-    .card { display: grid; grid-template-rows: subgrid; grid-row: span 7; row-gap: 0; padding-bottom: 2rem; }
+    .card { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; padding-bottom: 2rem; }
   }
   /* uniform meta line and placeholder clearance */
   .meta { display: grid; grid-template-columns: auto 1fr; align-items: start; align-content: start; gap: 0.35rem 0.9rem; }
@@ -251,6 +251,41 @@
   /* orange notes back on the left, under the tagline */
   header .lede { grid-column: 1 / -1; }
   header .board { grid-column: 1 / -1; justify-self: start; text-align: left; margin-top: 0.5rem; }
+
+  /* ---------- gallery tiles (home) ---------- */
+  .card { position: relative; border: 1px solid var(--ink); padding: 1rem 1rem 1.1rem; margin-bottom: 1.25rem; background: var(--paper); }
+  .card:hover { background: #f7f7f5; }
+  .card > .num { position: static; justify-self: start; align-self: start; margin-bottom: 0.8rem; }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card h2 a::after { content: ""; position: absolute; inset: 0; }
+  .card:hover h2 a { text-decoration: underline; text-underline-offset: 0.15em; }
+  .card h2 a:focus-visible { outline: none; }
+  .card h2 a:focus-visible::after { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .card .rating, .card .links { position: relative; z-index: 1; }
+
+  /* ---------- full page for one film ---------- */
+  .detail { padding: 1.5rem 0 3rem; }
+  .back, .pn a { font-family: var(--jost); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; }
+  .back:hover, .pn a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    .d-main > .num { position: static; display: inline-block; margin-bottom: 0.8rem; }
+  .d-grid { display: grid; grid-template-columns: minmax(12rem, 20rem) 1fr; gap: 2rem 2.5rem; margin-top: 1.5rem; align-items: start; }
+  .d-grid.no-cover { grid-template-columns: 1fr; }
+  .d-title { margin: 0; font-size: clamp(1.9rem, 4.6vw, 3.1rem); letter-spacing: -0.02em; line-height: 1.05; }
+  .d-blurb { margin: 1rem 0 0; max-width: 42rem; font-size: 1.12rem; }
+  .d-credits { max-width: 42rem; margin-top: 1.25rem; }
+  .d-credits div { grid-template-columns: 6rem 1fr; }
+  .d-rate { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 2rem; align-items: start; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); max-width: 42rem; }
+  .d-rate .rating { margin-top: 0; }
+  .notes label { display: block; margin-bottom: 0.4rem; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey); }
+  .notes textarea { display: block; width: 100%; min-height: 6.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); resize: vertical; line-height: 1.4; }
+  .detail .links { margin-top: 0; padding-top: 1.25rem; }
+  .pn { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--ink); }
+  .pn a:last-child { margin-left: auto; text-align: right; }
+  @media (max-width: 760px) {
+    .d-grid, .d-grid.no-cover { grid-template-columns: 1fr; }
+    .d-grid .cover { max-width: 18rem; }
+    .d-rate { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -279,7 +314,7 @@
   <header>
     <div class="brand">
         <h1><svg class="mark" viewBox="0 0 100 100" role="img" aria-label="Justerion Collection logo"><use href="#jmark"/></svg>The Justerion Collection</h1>
-        <p class="lede">One bookshelf of films on disc. Click the popcorn boxes to rate a title.</p>
+        <p class="lede">One bookshelf of films on disc. Open a title for the full story, and click the popcorn boxes to rate it.</p>
       </div>
     <div class="board" aria-label="Collection summary">
       <span>Shelf 1</span>
@@ -290,6 +325,7 @@
   </header>
 
   <main>
+    <div id="listView">
     <div class="toolbar">
       <label>Find
         <input id="q" type="search" placeholder="Title, director, cast, genre, or spine number" autocomplete="off">
@@ -308,24 +344,27 @@
 
     <ul class="grid" id="grid"></ul>
     <div class="empty" id="empty" hidden>No title matches that search.</div>
+    </div>
+
+    <article class="detail" id="detail" hidden></article>
   </main>
 
   <footer>
     <div class="foot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg><span>The Justerion Collection</span></div>
-    <p>Ratings are saved in this browser only. Other visitors rate for themselves.</p>
+    <p>Ratings and notes are saved in this browser only. Other visitors rate for themselves.</p>
     <p>Price buttons open live searches: eBay shows sold listings and Amazon shows current retail.</p>
-    <p>Covers come from the img folder when present, otherwise from Wikipedia.</p>
+    <p>A cover appears on a title’s own page when its image is in the img folder.</p>
     <p>Set in Helvetica Neue and DotGothic16</p>
   </footer>
 </div>
 
 <script>
-  /* One record per disc. Add a field here, then show it in cardHtml().
+  /* One record per disc. Add a field here, then show it in cardHtml() (home tile) or detailHtml() (full page).
      check: true marks a spine number that still needs verifying.
      Cover images go in /img, named by the title slug, e.g. img/belle-de-jour.jpg
      (or set cover: "img/other-name.jpg" on a record). */
   const DISCS = [
-    { no: 1, title: "Three Films by Luis Buñuel", spine: "9001", sort: 9001, check: true, year: "1972–1977", y: 1972, wiki: "The Discreet Charm of the Bourgeoisie",
+    { no: 1, title: "Three Films by Luis Buñuel", spine: "9001", sort: 9001, check: true, year: "1972–1977", y: 1972,
       credits: [["Director", "Luis Buñuel"], ["Writers", "Luis Buñuel, Jean-Claude Carrière"], ["Cast", "Fernando Rey, Delphine Seyrig, Stéphane Audran"]] },
     { no: 2, title: "Belle de Jour", spine: "593", sort: 593, year: "1967", y: 1967,
       credits: [["Director", "Luis Buñuel"], ["Writers", "Luis Buñuel, Jean-Claude Carrière"], ["Cast", "Catherine Deneuve, Jean Sorel, Michel Piccoli"]] },
@@ -377,11 +416,11 @@
       credits: [["Director", "Hideo Gosha"], ["Writers", "Hideo Gosha, Keiichi Abe, Kei Tasaka"], ["Cast", "Tetsurō Tamba, Isamu Nagato, Mitsuo Hamada"]] },
     { no: 26, title: "The Sword of Doom", spine: "280", sort: 280, year: "1966", y: 1966,
       credits: [["Director", "Kihachi Okamoto"], ["Writer", "Shinobu Hashimoto"], ["Cast", "Tatsuya Nakadai, Toshirō Mifune, Michiyo Aratama"]] },
-    { no: 27, title: "Samurai Trilogy", spine: "14–16", sort: 14, year: "1954–1956", y: 1954, wiki: "Samurai I: Musashi Miyamoto",
+    { no: 27, title: "Samurai Trilogy", spine: "14–16", sort: 14, year: "1954–1956", y: 1954,
       credits: [["Director", "Hiroshi Inagaki"], ["Source", "Novel by Eiji Yoshikawa"], ["Cast", "Toshirō Mifune, Kōji Tsuruta, Kaoru Yachigusa"]] },
-    { no: 28, title: "The Complete Lady Snowblood", spine: "790–791", sort: 790, year: "1973–1974", y: 1973, wiki: "Lady Snowblood 1973 film",
+    { no: 28, title: "The Complete Lady Snowblood", spine: "790–791", sort: 790, year: "1973–1974", y: 1973,
       credits: [["Director", "Toshiya Fujita"], ["Source", "Manga by Kazuo Koike"], ["Cast", "Meiko Kaji, Toshio Kurosawa"]] },
-    { no: 29, title: "Lone Wolf and Cub", spine: "841", sort: 841, check: true, year: "1972–1974", y: 1972, wiki: "Lone Wolf and Cub: Sword of Vengeance",
+    { no: 29, title: "Lone Wolf and Cub", spine: "841", sort: 841, check: true, year: "1972–1974", y: 1972,
       credits: [["Directors", "Kenji Misumi, Buichi Saitō, Yoshiyuki Kuroda"], ["Source", "Manga by Kazuo Koike and Goseki Kojima"], ["Cast", "Tomisaburō Wakayama, Akihiro Tomikawa"]] }
   ];
 
@@ -421,47 +460,31 @@
   DISCS.forEach(d => { const e = EXTRA[d.no]; d.genre = e[0]; d.mpaa = e[1]; d.blurb = e[2]; });
 
   const KEY = "the-shelf-ratings-v1";
+  const NOTES_KEY = "the-shelf-notes-v1";
+  const BASE_TITLE = document.title;
   const gridEl = document.getElementById("grid");
   const qEl = document.getElementById("q");
   const sortEl = document.getElementById("sortSelect");
   const statusEl = document.getElementById("status");
   const emptyEl = document.getElementById("empty");
+  const listView = document.getElementById("listView");
+  const detailEl = document.getElementById("detail");
 
   let ratings = {};
   try { ratings = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { ratings = {}; }
   function saveRatings() { try { localStorage.setItem(KEY, JSON.stringify(ratings)); } catch (e) { /* storage blocked */ } }
 
-  /* Poster fallback: when img/<slug>.jpg is missing, ask Wikipedia for the film's poster.
-     Results are cached in this browser so each title is looked up once. */
-  const POSTER_KEY = "the-shelf-posters-v1";
-  let posterCache = {};
-  try { posterCache = JSON.parse(localStorage.getItem(POSTER_KEY) || "{}"); } catch (e) { posterCache = {}; }
-  function savePosters() { try { localStorage.setItem(POSTER_KEY, JSON.stringify(posterCache)); } catch (e) { /* storage blocked */ } }
-
-  async function wikiPoster(d) {
-    const s = slug(d.title);
-    if (s in posterCache) return posterCache[s] || null;
-    const term = d.wiki || (d.title + " " + d.y + " film");
-    const url = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
-      encodeURIComponent(term) + "&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*";
-    try {
-      const res = await fetch(url);
-      const json = await res.json();
-      const pages = Object.values((json.query || {}).pages || {}).sort((a, b) => a.index - b.index);
-      const hit = pages.find(p => p.thumbnail);
-      const found = hit ? hit.thumbnail.source : "";
-      posterCache[s] = found;
-      savePosters();
-      return found || null;
-    } catch (e) {
-      return null;
-    }
-  }
+  let notes = {};
+  try { notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); } catch (e) { notes = {}; }
+  function saveNotes() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { /* storage blocked */ } }
 
   const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const BY_SLUG = {};
+  DISCS.forEach(d => { BY_SLUG[slug(d.title)] = d; });
 
   function linksFor(d) {
     const term = encodeURIComponent(d.title + " Criterion Collection blu-ray");
@@ -484,20 +507,51 @@
            '</div><span class="readout" data-readout="' + s + '">Rate Me!</span></div>';
   }
 
+  function metaHtml(d) {
+    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span></p>';
+  }
+
+  function creditsHtml(d) {
+    return d.credits.map(c => "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>").join("");
+  }
+
+  /* Home tile: spine number, title, meta, credits, rating, price links. No image, no description. */
   function cardHtml(d) {
     const s = slug(d.title);
-    const src = d.cover || ("img/" + s + ".jpg");
-    const credits = d.credits.map(c => "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>").join("");
     return '<li class="card" data-slug="' + s + '">' +
-      '<div class="cover"><img src="' + esc(src) + '" alt="Cover of ' + esc(d.title) + '" loading="lazy" data-slug="' + s + '" data-title="' + esc(d.title) + '" data-spine="' + esc(d.spine) + '">' +
-      '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span></div>' +
-      '<h2>' + esc(d.title) + '</h2>' +
-      '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span></p>' +
-      '<p class="blurb">' + esc(d.blurb) + '</p>' +
-      '<dl class="credits">' + credits + '</dl>' +
+      '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span>' +
+      '<h2><a href="#' + s + '">' + esc(d.title) + '</a></h2>' +
+      metaHtml(d) +
+      '<dl class="credits">' + creditsHtml(d) + '</dl>' +
       rateHtml(d) +
       '<div class="links">' + linksFor(d) + '</div>' +
     '</li>';
+  }
+
+  /* Full page for one film. */
+  function detailHtml(d) {
+    const s = slug(d.title);
+    const i = DISCS.indexOf(d);
+    const prev = DISCS[i - 1], next = DISCS[i + 1];
+    return '<a class="back" href="#">\u2190 All discs</a>' +
+      '<div class="d-grid no-cover">' +
+        '<div class="d-main">' +
+          '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span>' +
+          '<h2 class="d-title">' + esc(d.title) + '</h2>' +
+          metaHtml(d) +
+          '<p class="d-blurb">' + esc(d.blurb) + '</p>' +
+          '<dl class="credits d-credits">' + creditsHtml(d) + '</dl>' +
+          '<div class="d-rate">' + rateHtml(d) +
+            '<div class="notes"><label for="note">Your notes</label>' +
+            '<textarea id="note" class="note-field" data-slug="' + s + '" rows="5" placeholder="Thoughts, who you watched it with, what to rewatch\u2026"></textarea></div>' +
+          '</div>' +
+          '<div class="links">' + linksFor(d) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<nav class="pn" aria-label="More discs">' +
+        (prev ? '<a href="#' + slug(prev.title) + '">\u2190 ' + esc(prev.title) + '</a>' : '') +
+        (next ? '<a href="#' + slug(next.title) + '">' + esc(next.title) + ' \u2192</a>' : '') +
+      '</nav>';
   }
 
   function paint(group, value) {
@@ -509,12 +563,17 @@
   }
 
   function paintReadout(s) {
-    const el = gridEl.querySelector('[data-readout="' + s + '"]');
-    if (el) el.textContent = ratings[s] ? ratings[s] + " of 5" : "Rate Me!";
+    document.querySelectorAll('[data-readout="' + s + '"]').forEach(el => {
+      el.textContent = ratings[s] ? ratings[s] + " of 5" : "Rate Me!";
+    });
+  }
+
+  function paintAll(root) {
+    root.querySelectorAll(".rate").forEach(g => { paint(g, ratings[g.dataset.slug] || 0); paintReadout(g.dataset.slug); });
   }
 
   function updateBoard() {
-    const n = Object.keys(ratings).filter(k => ratings[k] > 0 && DISCS.some(d => slug(d.title) === k)).length;
+    const n = Object.keys(ratings).filter(k => ratings[k] > 0 && BY_SLUG[k]).length;
     document.getElementById("boardRated").textContent = n + " rated";
     document.getElementById("boardTotal").textContent = DISCS.length + " discs";
   }
@@ -541,30 +600,65 @@
     }));
 
     gridEl.innerHTML = list.map(cardHtml).join("");
-
-    gridEl.querySelectorAll(".rate").forEach(g => { paint(g, ratings[g.dataset.slug] || 0); paintReadout(g.dataset.slug); });
-
-    gridEl.querySelectorAll("img").forEach(img => {
-      img.addEventListener("error", async () => {
-        if (!img.dataset.tried) {
-          img.dataset.tried = "1";
-          const d = DISCS.find(x => slug(x.title) === img.dataset.slug);
-          const found = d ? await wikiPoster(d) : null;
-          if (found) { img.src = found; return; }
-        }
-        const ph = document.createElement("div");
-        ph.className = "ph";
-        ph.innerHTML = "<strong>" + esc(img.dataset.title) + "</strong><span>Criterion " + esc(img.dataset.spine) + "</span>";
-        img.replaceWith(ph);
-      });
-    });
+    paintAll(gridEl);
 
     emptyEl.hidden = list.length > 0;
     statusEl.textContent = list.length === DISCS.length ? DISCS.length + " discs" : list.length + " of " + DISCS.length + " discs";
     updateBoard();
   }
 
-  gridEl.addEventListener("click", e => {
+  /* ---------- routing: #slug opens a film, empty hash shows the gallery ---------- */
+  let listScroll = 0;
+
+  function showDetail(d) {
+    detailEl.innerHTML = detailHtml(d);
+    const s = slug(d.title);
+    detailEl.querySelector(".note-field").value = notes[s] || "";
+    paintAll(detailEl);
+
+    /* Cover shows only if img/<slug>.jpg (or d.cover) exists; otherwise the page runs without it. */
+    const probe = new Image();
+    probe.onload = () => {
+      if (detailEl.querySelector(".d-title") === null || detailEl.querySelector(".note-field").dataset.slug !== s) return;
+      const grid = detailEl.querySelector(".d-grid");
+      const cover = document.createElement("div");
+      cover.className = "cover";
+      probe.alt = "Cover of " + d.title;
+      cover.appendChild(probe);
+      grid.insertBefore(cover, grid.firstChild);
+      grid.classList.remove("no-cover");
+    };
+    probe.src = d.cover || ("img/" + s + ".jpg");
+
+    listView.hidden = true;
+    detailEl.hidden = false;
+    document.title = d.title + " \u2013 " + BASE_TITLE;
+    window.scrollTo(0, 0);
+  }
+
+  function showList() {
+    const wasDetail = listView.hidden;
+    detailEl.hidden = true;
+    detailEl.innerHTML = "";
+    listView.hidden = false;
+    document.title = BASE_TITLE;
+    if (wasDetail) { render(); window.scrollTo(0, listScroll); }
+  }
+
+  function route() {
+    let s = "";
+    try { s = decodeURIComponent(location.hash.slice(1)); } catch (e) { s = ""; }
+    const d = BY_SLUG[s];
+    if (d) {
+      if (!listView.hidden) listScroll = window.scrollY;
+      showDetail(d);
+    } else {
+      showList();
+    }
+  }
+
+  /* ---------- interaction ---------- */
+  document.addEventListener("click", e => {
     const btn = e.target.closest(".pop");
     if (!btn) return;
     const group = btn.closest(".rate");
@@ -572,26 +666,36 @@
     const v = Number(btn.dataset.v);
     if (ratings[s] === v) { delete ratings[s]; } else { ratings[s] = v; }
     saveRatings();
-    paint(group, ratings[s] || 0);
+    document.querySelectorAll('.rate[data-slug="' + s + '"]').forEach(g => paint(g, ratings[s] || 0));
     paintReadout(s);
     updateBoard();
-    if (sortEl.value === "rating") render();
+    if (sortEl.value === "rating" && !listView.hidden) render();
   });
 
-  gridEl.addEventListener("mouseover", e => {
+  document.addEventListener("mouseover", e => {
     const btn = e.target.closest(".pop");
     if (btn) paint(btn.closest(".rate"), Number(btn.dataset.v));
   });
 
-  gridEl.addEventListener("mouseout", e => {
+  document.addEventListener("mouseout", e => {
     const group = e.target.closest(".rate");
     if (group && !group.contains(e.relatedTarget)) paint(group, ratings[group.dataset.slug] || 0);
   });
 
+  detailEl.addEventListener("input", e => {
+    if (!e.target.matches(".note-field")) return;
+    const s = e.target.dataset.slug;
+    const v = e.target.value;
+    if (v.trim()) { notes[s] = v; } else { delete notes[s]; }
+    saveNotes();
+  });
+
   qEl.addEventListener("input", render);
   sortEl.addEventListener("change", render);
+  window.addEventListener("hashchange", route);
 
   render();
+  route();
 </script>
 </body>
 </html>

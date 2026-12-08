@@ -96,7 +96,7 @@
     margin: 0;
     padding: 1.5rem 0 3rem;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
     gap: 1.75rem 1.25rem;
   }
 
@@ -228,10 +228,6 @@
   .mark { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.24em; margin-right: 0.3em; }
   .board { flex-direction: column; align-items: flex-end; text-align: right; margin: 0; gap: 0.15rem; }
   /* uniform gallery: every card shares row lines across the grid */
-  @supports (grid-template-rows: subgrid) {
-    .grid { row-gap: 0; }
-    .card { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; padding-bottom: 2rem; }
-  }
   /* uniform meta line and placeholder clearance */
   .meta { display: grid; grid-template-columns: auto 1fr; align-items: start; align-content: start; gap: 0.35rem 0.9rem; }
   .mpaa { grid-column: 1 / -1; justify-self: start; }
@@ -255,7 +251,6 @@
   /* ---------- gallery tiles (home) ---------- */
   .card { position: relative; border: 1px solid var(--ink); padding: 1rem 1rem 1.1rem; margin-bottom: 1.25rem; background: var(--paper); }
   .card:hover { background: #f7f7f5; }
-  .card > .num { position: static; justify-self: start; align-self: start; margin-bottom: 0.8rem; }
   .card h2 a { color: inherit; text-decoration: none; }
   .card h2 a::after { content: ""; position: absolute; inset: 0; }
   .card:hover h2 a { text-decoration: underline; text-underline-offset: 0.15em; }
@@ -286,12 +281,47 @@
     .d-grid .cover { max-width: 18rem; }
     .d-rate { grid-template-columns: 1fr; }
   }
+
+  /* ---------- inside of a DVD case ---------- */
+  .card { background: #f5f5f2; }
+  .card:hover { background: #eeeee9; }
+  .card::before { content: ""; position: absolute; inset: 0.4rem; border: 1px solid #dcdcd5; pointer-events: none; }
+  .readout { color: var(--lcd); }
+
+  /* white tiles, hub centred at the top and tinted by genre */
+  .card, .card:hover { background: var(--paper); }
+  .card::before { border-color: #e6e6e6; }
+
+  /* a disc sitting in the tray: text above and below, hub in the middle */
+  .card { display: grid; grid-template-rows: 1fr 4.4rem 1fr; isolation: isolate; margin-bottom: 0; padding-bottom: 1rem; }
+  .card::before { z-index: -1; }
+  .card .disc { position: absolute; z-index: -1; inset: 1.7rem; width: calc(100% - 3.4rem); height: calc(100% - 3.4rem); pointer-events: none; }
+  .card .top { grid-row: 1; align-self: start; }
+  .card .bottom { grid-row: 3; align-self: end; display: flex; flex-direction: column; }
+  .card .num { position: absolute; top: 1rem; left: 1rem; margin: 0; }
+  .card h2 { padding-top: 2.9rem; margin-top: 0; }
+  .card .links { margin-top: 0; }
+
+  .card .num { bottom: auto; }
+  .card { grid-template-rows: 1fr 5.4rem 1fr; }
+  .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
+  .card .rating { margin-top: 0.7rem; }
+  .card .links { padding-top: 0.8rem; }
 </style>
 </head>
 <body>
 
 <svg class="vh" aria-hidden="true" focusable="false">
   <symbol id="jmark" viewBox="0 0 100 100"><clipPath id="jclip"><path clip-rule="evenodd" d="M0 0H100V100H0Z M60 47L100 26V100H60Z"/></clipPath><g transform="rotate(20 50 50)"><g transform="translate(100 0) scale(-1 1)"><g clip-path="url(#jclip)"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="24"/></g></g></g></symbol>
+  <symbol id="disc" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" stroke-width="0.6"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="0.5"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="0.5"/>
+    <circle cx="50" cy="50" r="28" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="0.5"/>
+    <circle cx="50" cy="50" r="12" fill="#fff" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.55" stroke-width="0.7"/>
+    <circle cx="50" cy="50" r="7" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+    <g fill="currentColor"><rect x="48.6" y="43" width="2.8" height="3.4" rx="0.8" transform="rotate(0 50 50)"/><rect x="48.6" y="43" width="2.8" height="3.4" rx="0.8" transform="rotate(60 50 50)"/><rect x="48.6" y="43" width="2.8" height="3.4" rx="0.8" transform="rotate(120 50 50)"/><rect x="48.6" y="43" width="2.8" height="3.4" rx="0.8" transform="rotate(180 50 50)"/><rect x="48.6" y="43" width="2.8" height="3.4" rx="0.8" transform="rotate(240 50 50)"/><rect x="48.6" y="43" width="2.8" height="3.4" rx="0.8" transform="rotate(300 50 50)"/></g>
+  </symbol>
   <symbol id="popbox" viewBox="0 0 24 28">
     <g fill="var(--puff)" stroke="var(--line)" stroke-width="0.8">
       <circle cx="7" cy="8" r="4"/>
@@ -507,6 +537,21 @@
            '</div><span class="readout" data-readout="' + s + '">Rate Me!</span></div>';
   }
 
+  /* One colour per genre; it tints the hub on each tile. */
+  const GENRE_COLORS = {
+    "Surrealist satire": "#2f5d62", "Surrealist black comedy": "#1f4447",
+    "Psychological drama": "#2c3e63", "Psychological thriller": "#1b2a49",
+    "Science fiction": "#1f4e79", "Fantasy": "#3b6f8f",
+    "Experimental drama": "#4a4e69", "Drama": "#5b6770",
+    "Historical drama": "#7a5c3a", "War drama": "#5a4632", "War epic": "#3e3125",
+    "Comedy": "#b0832b", "Horror comedy": "#a0522d", "Yakuza musical": "#9a4a3a",
+    "Crime drama": "#3d4a52", "Yakuza thriller": "#22292e", "Revenge thriller": "#5c1a1a",
+    "Erotic drama": "#6e2a3a", "Documentary": "#4f6b3a",
+    "Ghost story": "#4b4a6b", "Horror": "#2d2438", "Horror anthology": "#3c3050",
+    "Samurai drama": "#7a2a24", "Samurai action": "#9b2f26", "Samurai epic": "#b5532f"
+  };
+  const genreColor = d => GENRE_COLORS[d.genre] || "#9e9e9e";
+
   function metaHtml(d) {
     return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span></p>';
   }
@@ -519,12 +564,17 @@
   function cardHtml(d) {
     const s = slug(d.title);
     return '<li class="card" data-slug="' + s + '">' +
-      '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span>' +
-      '<h2><a href="#' + s + '">' + esc(d.title) + '</a></h2>' +
-      metaHtml(d) +
-      '<dl class="credits">' + creditsHtml(d) + '</dl>' +
-      rateHtml(d) +
-      '<div class="links">' + linksFor(d) + '</div>' +
+      '<svg class="disc" aria-hidden="true" style="color:' + genreColor(d) + '"><use href="#disc"/></svg>' +
+      '<div class="top">' +
+        '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span>' +
+        '<h2><a href="#' + s + '">' + esc(d.title) + '</a></h2>' +
+        metaHtml(d) +
+        rateHtml(d) +
+      '</div>' +
+      '<div class="bottom">' +
+        '<dl class="credits">' + creditsHtml(d) + '</dl>' +
+        '<div class="links">' + linksFor(d) + '</div>' +
+      '</div>' +
     '</li>';
   }
 

@@ -91,16 +91,7 @@
   .count { margin: 0; align-self: center; color: var(--grey); }
 
   /* ---------- grid ---------- */
-  .grid {
-    list-style: none;
-    margin: 0;
-    padding: 1.5rem 0 3rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
-    gap: 1.75rem 1.25rem;
-  }
 
-  .card { display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 0.75rem; }
 
   .cover {
     aspect-ratio: 4 / 5;
@@ -124,8 +115,6 @@
   .ph strong { font-size: 1.3rem; line-height: 1.1; letter-spacing: -0.01em; }
   .ph span { font-family: var(--dot); color: var(--grey); }
 
-  .spine { margin: 0.75rem 0 0; font-family: var(--dot); color: var(--grey); }
-  .spine mark { background: var(--flag); color: var(--ink); padding: 0 0.3rem; }
 
   h2 { margin: 0.15rem 0 0; font-size: 1.45rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
 
@@ -192,7 +181,6 @@
   .toolbar { border-top: 0; }
   .toolbar label { font-family: var(--jost); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; }
   .toolbar input, .toolbar select { border-width: 1px; font-family: var(--sans); letter-spacing: 0; text-transform: none; }
-  .card { border-top: 0; padding-top: 0; }
   .cover { position: relative; border: 1px solid var(--ink); }
   .num { position: absolute; left: 0; bottom: 0; padding: 0.3rem 0.7rem; background: var(--ink); color: #fff; font-family: var(--jost); font-weight: 500; font-size: 0.85rem; letter-spacing: 0.12em; }
   .num.flag { background: var(--flag); color: var(--ink); }
@@ -227,7 +215,6 @@
   .brand { display: block; }
   .mark { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.24em; margin-right: 0.3em; }
   .board { flex-direction: column; align-items: flex-end; text-align: right; margin: 0; gap: 0.15rem; }
-  /* uniform gallery: every card shares row lines across the grid */
   /* uniform meta line and placeholder clearance */
   .meta { display: grid; grid-template-columns: auto 1fr; align-items: start; align-content: start; gap: 0.35rem 0.9rem; }
   .mpaa { grid-column: 1 / -1; justify-self: start; }
@@ -248,15 +235,6 @@
   header .lede { grid-column: 1 / -1; }
   header .board { grid-column: 1 / -1; justify-self: start; text-align: left; margin-top: 0.5rem; }
 
-  /* ---------- gallery tiles (home) ---------- */
-  .card { position: relative; border: 1px solid var(--ink); padding: 1rem 1rem 1.1rem; margin-bottom: 1.25rem; background: var(--paper); }
-  .card:hover { background: #f7f7f5; }
-  .card h2 a { color: inherit; text-decoration: none; }
-  .card h2 a::after { content: ""; position: absolute; inset: 0; }
-  .card:hover h2 a { text-decoration: underline; text-underline-offset: 0.15em; }
-  .card h2 a:focus-visible { outline: none; }
-  .card h2 a:focus-visible::after { outline: 3px solid var(--blue); outline-offset: 2px; }
-  .card .rating, .card .links { position: relative; z-index: 1; }
 
   /* ---------- full page for one film ---------- */
   .detail { padding: 1.5rem 0 3rem; }
@@ -282,31 +260,77 @@
     .d-rate { grid-template-columns: 1fr; }
   }
 
-  /* ---------- inside of a DVD case ---------- */
-  .card { background: #f5f5f2; }
-  .card:hover { background: #eeeee9; }
-  .card::before { content: ""; position: absolute; inset: 0.4rem; border: 1px solid #dcdcd5; pointer-events: none; }
   .readout { color: var(--lcd); }
 
-  /* white tiles, hub centred at the top and tinted by genre */
-  .card, .card:hover { background: var(--paper); }
-  .card::before { border-color: #e6e6e6; }
 
-  /* a disc sitting in the tray: text above and below, hub in the middle */
-  .card { display: grid; grid-template-rows: 1fr 4.4rem 1fr; isolation: isolate; margin-bottom: 0; padding-bottom: 1rem; }
-  .card::before { z-index: -1; }
-  .card .disc { position: absolute; z-index: -1; inset: 1.7rem; width: calc(100% - 3.4rem); height: calc(100% - 3.4rem); pointer-events: none; }
-  .card .top { grid-row: 1; align-self: start; }
-  .card .bottom { grid-row: 3; align-self: end; display: flex; flex-direction: column; }
-  .card .num { position: absolute; top: 1rem; left: 1rem; margin: 0; }
-  .card h2 { padding-top: 2.9rem; margin-top: 0; }
-  .card .links { margin-top: 0; }
 
-  .card .num { bottom: auto; }
-  .card { grid-template-rows: 1fr 5.4rem 1fr; }
-  .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
-  .card .rating { margin-top: 0.7rem; }
-  .card .links { padding-top: 0.8rem; }
+
+  /* ---------- the bookshelf ---------- */
+  .bookcase { --sw: 3.1rem; --sh: 16.5rem; margin-top: 1.5rem; background: #1d1611; border: 0.9rem solid #5b4230; border-radius: 3px; box-shadow: 0 1.2rem 2rem -0.8rem rgba(0,0,0,.45), inset 0 0 3rem rgba(0,0,0,.7); }
+  @media (max-width: 560px) { .bookcase { --sw: 2.6rem; --sh: 14.5rem; border-width: 0.5rem; } }
+  .row { position: relative; padding: 1.6rem 1rem 0; background: linear-gradient(#16100c, #271d16); }
+  .books { display: flex; align-items: flex-end; gap: 3px; height: calc(var(--sh) + 0.2rem); perspective: 1100px; }
+  .plank { height: 1.1rem; margin: 0 -1rem; background: linear-gradient(#a07b59 0, #6b4d36 20%, #4a3422 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), 0 0.6rem 0.8rem rgba(0,0,0,.55); }
+
+  .dvd { position: relative; flex: none; width: var(--sw); height: var(--sh); display: flex; flex-direction: column; align-items: center; padding: 0.4rem 0 0.45rem; background: #f1efe8; color: var(--ink); text-decoration: none; border-radius: 2px 2px 0 0; box-shadow: inset -3px 0 0 rgba(0,0,0,.12), inset 2px 0 0 rgba(255,255,255,.7), 0 0 0 1px rgba(0,0,0,.55); transition: transform .38s cubic-bezier(.2,.8,.25,1), background-color .25s, color .25s, box-shadow .3s; }
+  .dvd .n { font-family: var(--dot); font-size: 0.72rem; line-height: 1.2; padding: 0.12rem 0.3rem; background: var(--ink); color: #fff; letter-spacing: 0.03em; white-space: nowrap; transition: background-color .25s, color .25s; }
+  .dvd .n.flag { background: var(--flag); color: var(--ink); }
+  .dvd .n.long { font-size: 0.56rem; padding: 0.14rem 0.18rem; letter-spacing: 0; }
+  .dvd .lg { width: 1.35rem; height: 1.35rem; margin-top: 0.45rem; flex: none; }
+  .dvd .t { flex: 1 1 0; min-height: 0; margin-top: 0.6rem; overflow: hidden; writing-mode: vertical-rl; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.15; }
+  .dvd .pips { display: flex; gap: 2px; margin-top: 0.3rem; }
+  .dvd .pips i { width: 5px; height: 5px; background: var(--red); }
+  .dvd .yr { margin-top: 0.35rem; font-family: var(--jost); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.06em; color: var(--grey); transition: color .25s; white-space: nowrap; }
+  .dvd .yr.long { font-size: 0.5rem; letter-spacing: 0; }
+
+  .dvd:focus-visible { outline: 3px solid var(--lcd); outline-offset: 2px; }
+  .dvd:focus-visible, .dvd.taken { z-index: 5; }
+  .dvd.taken { visibility: hidden; }
+  @media (hover: hover) { .dvd:hover { z-index: 5; } }
+  .dvd:focus-visible, .dvd:hover { background: var(--c); color: #fff; transform: translate3d(0, -0.7rem, 4rem); box-shadow: inset -3px 0 0 rgba(0,0,0,.25), inset 2px 0 0 rgba(255,255,255,.25), 0 0 0 1px rgba(0,0,0,.6), 0 1.4rem 1.2rem -0.4rem rgba(0,0,0,.65); }
+  .dvd:focus-visible .n:not(.flag), .dvd:hover .n:not(.flag) { background: #fff; color: var(--c); }
+  .dvd:focus-visible .yr, .dvd:hover .yr { color: rgba(255,255,255,.85); }
+
+  .caption { margin-top: 1.1rem; padding-top: 0.9rem; min-height: 5.6rem; display: grid; align-content: start; gap: 0.25rem; border-top: 1px solid var(--ink); }
+  .caption .c-t { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; }
+  .caption .c-dot { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.55rem; border-radius: 50%; background: var(--c); }
+  .caption .c-m { font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey); }
+  .caption .c-s { color: var(--grey); }
+  .caption.idle .c-t { font-size: 1.05rem; font-weight: 400; color: var(--grey); }
+
+  /* ---------- opening the case ---------- */
+  .opener { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; perspective: 1500px; background: rgba(18,14,11,0); transition: background-color .35s, opacity .45s; overflow: hidden; }
+  .opener.in { background: rgba(18,14,11,.84); }
+  .opener.out { opacity: 0; pointer-events: none; }
+  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.82) rotateX(6deg); transition: transform .9s cubic-bezier(.5,.1,.2,1), opacity .3s; }
+  .opener.in .case { opacity: 1; transform: scale(1) rotateX(6deg); }
+  .opener.open .case { transform: translateX(50%) scale(1) rotateX(6deg); }
+  .case .tray { position: absolute; inset: 0; display: grid; place-items: center; background: #e6e4dd; border: 1px solid #000; box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55); }
+  .case .tray::before { content: ""; position: absolute; inset: 0.45rem; border: 1px solid #cfcdc5; }
+  .case .tdisc { width: 82%; height: 82%; position: relative; }
+  .case .cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,0,.55,1); }
+  .opener.open .cover { transform: rotateY(-172deg); }
+  .case .face { position: absolute; inset: 0; border: 1px solid #000; padding: 1rem; display: flex; flex-direction: column; }
+  .case .front { background: var(--c); color: #fff; transition: visibility 0s linear .5s; }
+  .opener.open .front { visibility: hidden; }
+  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); visibility: hidden; transition: visibility 0s linear .5s; }
+  .opener.open .inside { visibility: visible; }
+  .case .fn { align-self: flex-start; padding: 0.15rem 0.45rem; background: #fff; color: var(--c); font-family: var(--dot); font-size: 0.9rem; }
+  .case .flogo { width: 2.6rem; height: 2.6rem; margin-top: 1rem; }
+  .case .ft { margin-top: auto; font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.5rem); line-height: 1.1; letter-spacing: 0.1em; text-transform: uppercase; }
+  .case .fy { margin-top: 0.7rem; font-family: var(--jost); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; opacity: .85; }
+  .case .inside .it { font-weight: 700; font-size: 1.05rem; line-height: 1.15; letter-spacing: -0.01em; }
+  .case .inside .im { margin-top: 0.5rem; font-family: var(--jost); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey); }
+  .case .inside .id { margin-top: auto; font-size: 0.8rem; color: var(--grey); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(0.8rem); } to { opacity: 1; transform: none; } }
+  .detail:not([hidden]) { animation: rise .5s ease both; }
+  @media (prefers-reduced-motion: reduce) {
+    .dvd, .case, .case .cover { transition: none; }
+    .detail:not([hidden]) { animation: none; }
+  }
+  .snd { flex: none; align-self: center; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  .snd:hover { background: var(--ink); color: var(--paper); }
 </style>
 </head>
 <body>
@@ -344,7 +368,7 @@
   <header>
     <div class="brand">
         <h1><svg class="mark" viewBox="0 0 100 100" role="img" aria-label="Justerion Collection logo"><use href="#jmark"/></svg>The Justerion Collection</h1>
-        <p class="lede">One bookshelf of films on disc. Open a title for the full story, and click the popcorn boxes to rate it.</p>
+        <p class="lede">One bookshelf of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
       </div>
     <div class="board" aria-label="Collection summary">
       <span>Shelf 1</span>
@@ -369,10 +393,12 @@
           <option value="rating">Your rating, highest first</option>
         </select>
       </label>
+      <button type="button" class="snd" id="soundBtn" aria-pressed="true">Sound: on</button>
       <p class="count" id="status" role="status"></p>
     </div>
 
-    <ul class="grid" id="grid"></ul>
+    <div class="bookcase" id="shelf"></div>
+    <div class="caption idle" id="caption"></div>
     <div class="empty" id="empty" hidden>No title matches that search.</div>
     </div>
 
@@ -389,7 +415,7 @@
 </div>
 
 <script>
-  /* One record per disc. Add a field here, then show it in cardHtml() (home tile) or detailHtml() (full page).
+  /* One record per disc. Add a field here, then show it in spineHtml() (shelf) or detailHtml() (full page).
      check: true marks a spine number that still needs verifying.
      Cover images go in /img, named by the title slug, e.g. img/belle-de-jour.jpg
      (or set cover: "img/other-name.jpg" on a record). */
@@ -492,7 +518,9 @@
   const KEY = "the-shelf-ratings-v1";
   const NOTES_KEY = "the-shelf-notes-v1";
   const BASE_TITLE = document.title;
-  const gridEl = document.getElementById("grid");
+  const shelfEl = document.getElementById("shelf");
+  const captionEl = document.getElementById("caption");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const qEl = document.getElementById("q");
   const sortEl = document.getElementById("sortSelect");
   const statusEl = document.getElementById("status");
@@ -560,22 +588,171 @@
     return d.credits.map(c => "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>").join("");
   }
 
-  /* Home tile: spine number, title, meta, credits, rating, price links. No image, no description. */
-  function cardHtml(d) {
-    const s = slug(d.title);
-    return '<li class="card" data-slug="' + s + '">' +
-      '<svg class="disc" aria-hidden="true" style="color:' + genreColor(d) + '"><use href="#disc"/></svg>' +
-      '<div class="top">' +
-        '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span>' +
-        '<h2><a href="#' + s + '">' + esc(d.title) + '</a></h2>' +
-        metaHtml(d) +
-        rateHtml(d) +
-      '</div>' +
-      '<div class="bottom">' +
-        '<dl class="credits">' + creditsHtml(d) + '</dl>' +
-        '<div class="links">' + linksFor(d) + '</div>' +
-      '</div>' +
-    '</li>';
+  /* ---------- sound (synthesised, no audio files) ---------- */
+  const SND_KEY = "the-shelf-sound-v1";
+  const soundBtn = document.getElementById("soundBtn");
+  let soundOn = true;
+  try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
+  let actx = null, master = null, noiseBuf = null, lastHover = 0;
+
+  function ensureAudio() {
+    if (!soundOn) return false;
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = 0.8;
+      master.connect(actx.destination);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === "suspended") actx.resume();
+    return actx.state === "running";
+  }
+
+  /* Browsers keep audio locked until the visitor does something; the first touch, click or key unlocks it. */
+  function unlockAudio() { ensureAudio(); }
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
+
+  function noiseBurst(t, dur, type, f0, f1, q, peak) {
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = actx.createBiquadFilter();
+    f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + dur + 0.03);
+  }
+
+  function tone(t, f0, f1, dur, peak, type) {
+    const o = actx.createOscillator();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  }
+
+  /* A case sliding against its neighbours. */
+  function sndHover() {
+    if (!ensureAudio()) return;
+    const t = actx.currentTime;
+    if (t - lastHover < 0.07) return;
+    lastHover = t;
+    noiseBurst(t, 0.16, "bandpass", 480 + Math.random() * 200, 1500, 1.2, 0.07);
+    tone(t, 170, 120, 0.05, 0.05);
+  }
+
+  /* Grabbing the case: a dull thunk and a plastic click. */
+  function sndClick() {
+    if (!ensureAudio()) return;
+    const t = actx.currentTime;
+    tone(t, 150, 55, 0.14, 0.35);
+    noiseBurst(t, 0.04, "highpass", 2500, 4000, 0.7, 0.2);
+  }
+
+  /* The latch pops, the cover swishes round, and it lands open. */
+  function sndOpen() {
+    if (!ensureAudio()) return;
+    const t = actx.currentTime;
+    noiseBurst(t, 0.05, "bandpass", 3200, 3200, 2, 0.22);
+    noiseBurst(t + 0.03, 0.6, "bandpass", 700, 1900, 1.5, 0.08);
+    tone(t + 0.95, 220, 110, 0.08, 0.15);
+    noiseBurst(t + 0.95, 0.03, "highpass", 2500, 3500, 0.7, 0.12);
+  }
+
+  function paintSoundBtn() {
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+  }
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SND_KEY, soundOn ? "on" : "off"); } catch (e) { /* storage blocked */ }
+    paintSoundBtn();
+    if (soundOn) sndHover();
+  });
+  paintSoundBtn();
+
+  /* Shelf: one DVD spine per disc. Spine number, logo, title set vertically, year. */
+  function spineHtml(d) {
+    const s = slug(d.title), r = ratings[s] || 0, L = d.title.length;
+    const fs = L <= 12 ? 0.9 : L <= 18 ? 0.8 : L <= 24 ? 0.72 : 0.66;
+    const sp = String(d.spine), yr = String(d.year);
+    return '<a class="dvd" href="#' + s + '" data-slug="' + s + '" style="--c:' + genreColor(d) + '" aria-label="' +
+      esc(d.title) + ", spine " + esc(sp) + ", " + esc(yr) + ", " + esc(d.genre) + (r ? ", rated " + r + " of 5" : "") + '">' +
+      '<span class="n' + (d.check ? " flag" : "") + (sp.length > 5 ? " long" : "") + '">' + esc(sp) + '</span>' +
+      '<svg class="lg" aria-hidden="true"><use href="#jmark"/></svg>' +
+      '<span class="t" style="font-size:' + fs + 'rem">' + esc(d.title) + '</span>' +
+      (r ? '<span class="pips" aria-hidden="true">' + "<i></i>".repeat(r) + '</span>' : "") +
+      '<span class="yr' + (yr.length > 5 ? " long" : "") + '">' + esc(yr) + '</span></a>';
+  }
+
+  function perRow() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const small = window.innerWidth <= 560;
+    const slot = (small ? 2.6 : 3.1) * rem + 3;
+    const w = shelfEl.clientWidth - 2 * rem;
+    return Math.max(3, Math.floor((w + 3) / slot));
+  }
+  let lastPer = 0;
+
+  function idleCaption() {
+    captionEl.className = "caption idle";
+    captionEl.innerHTML = '<div class="c-t">Pull a disc from the shelf.</div><div class="c-s">Hover or focus a spine to preview it, click to open its case.</div>';
+  }
+
+  function showCaption(s) {
+    const d = BY_SLUG[s];
+    if (!d) return;
+    const r = ratings[s];
+    const lead = d.credits[0] ? d.credits[0][0] + ": " + d.credits[0][1] : "";
+    captionEl.className = "caption";
+    captionEl.style.setProperty("--c", genreColor(d));
+    captionEl.innerHTML = '<div class="c-t"><span class="c-dot"></span>' + esc(d.title) + '</div>' +
+      '<div class="c-m">' + esc(d.year) + " \u00b7 " + esc(d.genre) + " \u00b7 " + esc(d.mpaa) + '</div>' +
+      '<div class="c-s">' + esc(lead) + " \u00b7 " + (r ? r + " of 5" : "Not yet rated") + '</div>';
+  }
+
+  /* Click on a spine: the disc becomes a case that swings open, then its page appears. */
+  let opening = false;
+  function openCase(d, link) {
+    const s = slug(d.title), c = genreColor(d);
+    const ov = document.createElement("div");
+    ov.className = "opener";
+    ov.style.setProperty("--c", c);
+    ov.innerHTML =
+      '<div class="case">' +
+        '<div class="tray"><svg class="tdisc" viewBox="0 0 100 100" style="color:' + c + '"><circle cx="50" cy="50" r="49" fill="#fff"/><use href="#disc"/></svg></div>' +
+        '<div class="cover">' +
+          '<div class="face front"><span class="fn">' + esc(d.spine) + '</span>' +
+            '<svg class="flogo" aria-hidden="true"><use href="#jmark"/></svg>' +
+            '<div class="ft">' + esc(d.title) + '</div><div class="fy">' + esc(d.year) + " \u00b7 " + esc(d.genre) + '</div></div>' +
+          '<div class="face inside"><div class="it">' + esc(d.title) + '</div>' +
+            '<div class="im">' + esc(d.year) + " \u00b7 " + esc(d.mpaa) + '</div>' +
+            '<div class="id">' + esc(d.credits[0] ? d.credits[0][1] : "") + '</div></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    link.classList.add("taken");
+    void ov.offsetWidth;
+    ov.classList.add("in");
+    setTimeout(() => { ov.classList.add("open"); sndOpen(); }, 400);
+    setTimeout(() => { location.hash = s; }, 1500);
+    setTimeout(() => ov.classList.add("out"), 1600);
+    setTimeout(() => { ov.remove(); opening = false; }, 2150);
   }
 
   /* Full page for one film. */
@@ -649,8 +826,16 @@
       return hay.includes(q);
     }));
 
-    gridEl.innerHTML = list.map(cardHtml).join("");
-    paintAll(gridEl);
+    const per = perRow();
+    lastPer = per;
+    let rows = "";
+    for (let i = 0; i < list.length; i += per) {
+      rows += '<div class="row"><div class="books">' + list.slice(i, i + per).map(spineHtml).join("") + '</div><div class="plank"></div></div>';
+    }
+    shelfEl.innerHTML = rows;
+    shelfEl.hidden = list.length === 0;
+    captionEl.hidden = list.length === 0;
+    idleCaption();
 
     emptyEl.hidden = list.length > 0;
     statusEl.textContent = list.length === DISCS.length ? DISCS.length + " discs" : list.length + " of " + DISCS.length + " discs";
@@ -738,6 +923,36 @@
     const v = e.target.value;
     if (v.trim()) { notes[s] = v; } else { delete notes[s]; }
     saveNotes();
+  });
+
+  shelfEl.addEventListener("mouseover", e => {
+    const a = e.target.closest(".dvd");
+    if (!a) return;
+    showCaption(a.dataset.slug);
+    if (!a.contains(e.relatedTarget)) sndHover();
+  });
+  shelfEl.addEventListener("focusin", e => {
+    const a = e.target.closest(".dvd");
+    if (!a) return;
+    showCaption(a.dataset.slug);
+    sndHover();
+  });
+  shelfEl.addEventListener("mouseleave", idleCaption);
+  shelfEl.addEventListener("focusout", idleCaption);
+
+  shelfEl.addEventListener("click", e => {
+    const a = e.target.closest(".dvd");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    sndClick();
+    if (reduceMotion.matches) return;
+    e.preventDefault();
+    if (opening) return;
+    opening = true;
+    openCase(BY_SLUG[a.dataset.slug], a);
+  });
+
+  window.addEventListener("resize", () => {
+    if (!listView.hidden && perRow() !== lastPer) render();
   });
 
   qEl.addEventListener("input", render);

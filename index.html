@@ -577,43 +577,46 @@
   try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
   let actx = null, lastHover = -1;
   const SOUNDS = { hover: [], click: null, open: null };
+  const voices = {};
 
-  /* Every sound is rendered once into a buffer (with a soft echo baked in). Playing one is just a plain
-     buffer playback, so nothing is being synthesised while the case animation is busy drawing: no crackle. */
-  function renderBuffer(seconds, build) {
+  /* Every sound is rendered once into a buffer. Playing one is plain buffer playback, so nothing is
+     synthesised while the page is busy drawing. Only the opening phrase carries a light echo. */
+  function renderBuffer(seconds, echoAmount, build) {
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const rate = actx.sampleRate;
     const off = new OAC(2, Math.ceil(rate * seconds), rate);
     const dry = off.createGain();
     const lp = off.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 3400; lp.Q.value = 0.3;
+    lp.type = "lowpass"; lp.frequency.value = 3000; lp.Q.value = 0.3;
     lp.connect(off.destination);
     dry.connect(lp);
-    const echo = off.createDelay(1); echo.delayTime.value = 0.27;
-    const fb = off.createGain(); fb.gain.value = 0.26;
-    const tone = off.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 1700;
-    const wet = off.createGain(); wet.gain.value = 0.3;
-    dry.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo);
-    tone.connect(wet); wet.connect(lp);
+    if (echoAmount > 0) {
+      const echo = off.createDelay(1); echo.delayTime.value = 0.27;
+      const fb = off.createGain(); fb.gain.value = 0.22;
+      const tone = off.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 1500;
+      const wet = off.createGain(); wet.gain.value = echoAmount;
+      dry.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo);
+      tone.connect(wet); wet.connect(lp);
+    }
     build(off, dry);
     return off.startRendering();
   }
 
-  /* A soft station-chime tone: round sine body, a little upper shimmer that fades faster, smooth edges. */
+  /* A soft station-chime tone: a round sine with one faint octave above it, smooth start, smooth fade to silence. */
   function chime(ctx, out, t, f, peak, dur) {
-    [[1, 1, 1], [2, 0.2, 0.55], [3, 0.06, 0.3]].forEach(pt => {
+    [[1, 1, 1], [2, 0.14, 0.5]].forEach(pt => {
       const o = ctx.createOscillator();
       o.type = "sine";
       o.frequency.value = f * pt[0];
       const g = ctx.createGain();
       const len = dur * pt[2];
       g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(peak * pt[1], t + 0.02);
-      g.gain.setTargetAtTime(0, t + 0.02, len / 4.5);
-      g.gain.setValueAtTime(0, t + 0.02 + len * 1.4);
+      g.gain.linearRampToValueAtTime(peak * pt[1], t + 0.04);
+      g.gain.setTargetAtTime(0, t + 0.04, len / 4.5);
+      g.gain.setValueAtTime(0, t + 0.04 + len * 1.4);
       o.connect(g); g.connect(out);
       o.start(t);
-      o.stop(t + 0.02 + len * 1.4 + 0.05);
+      o.stop(t + 0.04 + len * 1.4 + 0.05);
     });
   }
 
@@ -623,17 +626,15 @@
 
   function prepareSounds() {
     HOVER_NOTES.forEach((f, i) => {
-      renderBuffer(2.2, (ctx, out) => chime(ctx, out, 0, f, 0.09, 1.0)).then(b => { SOUNDS.hover[i] = b; });
+      renderBuffer(1.6, 0, (ctx, out) => chime(ctx, out, 0, f, 0.1, 0.8)).then(b => { SOUNDS.hover[i] = b; });
     });
-    /* click: a gentle two-note "pon-pon" */
-    renderBuffer(2.6, (ctx, out) => {
-      chime(ctx, out, 0, N.G5, 0.12, 0.9);
-      chime(ctx, out, 0.16, N.E5, 0.12, 1.1);
+    renderBuffer(1.6, 0, (ctx, out) => {
+      chime(ctx, out, 0, N.G5, 0.12, 0.6);
+      chime(ctx, out, 0.16, N.E5, 0.12, 0.7);
     }).then(b => { SOUNDS.click = b; });
-    /* open: a short, rising departure-melody phrase that settles */
-    renderBuffer(5, (ctx, out) => {
+    renderBuffer(5, 0.2, (ctx, out) => {
       [N.C5, N.E5, N.G5, N.A5, N.G5, N.E5, N.C5].forEach((f, i) => {
-        chime(ctx, out, 0.12 + i * 0.2, f, 0.1, i === 6 ? 1.8 : 0.95);
+        chime(ctx, out, 0.1 + i * 0.2, f, 0.1, i === 6 ? 1.6 : 0.9);
       });
     }).then(b => { SOUNDS.open = b; });
   }
@@ -643,7 +644,7 @@
     if (!actx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
-      actx = new AC();
+      try { actx = new AC({ latencyHint: "playback" }); } catch (e) { actx = new AC(); }
       actx.addEventListener("statechange", () => paintSoundBtn());
       prepareSounds();
     }
@@ -661,34 +662,53 @@
   }
   UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 
-  function playBuffer(buf, gain) {
+  /* One voice per slot: starting a new sound in a slot fades the old one out, so sounds never pile up. */
+  function fadeOut(slot, secs) {
+    const v = voices[slot];
+    if (!v) return;
+    const t = actx.currentTime;
+    try {
+      v.g.gain.cancelScheduledValues(t);
+      v.g.gain.setValueAtTime(v.g.gain.value, t);
+      v.g.gain.linearRampToValueAtTime(0, t + secs);
+      v.s.stop(t + secs + 0.02);
+    } catch (e) { /* already finished */ }
+    voices[slot] = null;
+  }
+
+  function playBuffer(slot, buf, gain) {
     if (!buf) return;
+    fadeOut(slot, 0.12);
     const s = actx.createBufferSource();
     s.buffer = buf;
     const g = actx.createGain();
     g.gain.value = gain;
     s.connect(g); g.connect(actx.destination);
     s.start();
+    voices[slot] = { s: s, g: g };
   }
 
   /* Hover: one soft chime; sweeping along the shelf climbs and falls through the scale. */
   function sndHover(a) {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    if (t - lastHover < 0.09) return;
+    if (t - lastHover < 0.12) return;
     lastHover = t;
     const idx = a && a.parentNode ? Array.prototype.indexOf.call(a.parentNode.children, a) : 2;
-    playBuffer(SOUNDS.hover[idx % HOVER_NOTES.length], 0.8);
+    playBuffer("hover", SOUNDS.hover[idx % HOVER_NOTES.length], 0.8);
   }
 
   function sndClick() {
     if (!ensureAudio()) return;
-    playBuffer(SOUNDS.click, 0.9);
+    fadeOut("hover", 0.1);
+    playBuffer("click", SOUNDS.click, 0.9);
   }
 
   function sndOpen() {
     if (!ensureAudio()) return;
-    playBuffer(SOUNDS.open, 0.9);
+    fadeOut("hover", 0.1);
+    fadeOut("click", 0.25);
+    playBuffer("open", SOUNDS.open, 0.9);
   }
 
   function paintSoundBtn() {

@@ -302,6 +302,7 @@
     .topbar .tb-left::before { display: none; }
   }
   .snd-hint { font-weight: 400; letter-spacing: 0.1em; opacity: .65; }
+  .case, .case .lid { will-change: transform; }
 </style>
 </head>
 <body>
@@ -574,7 +575,68 @@
   const soundBtn = document.getElementById("soundBtn");
   let soundOn = true;
   try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
-  let actx = null, master = null, lastHover = 0;
+  let actx = null, lastHover = -1;
+  const SOUNDS = { hover: [], click: null, open: null };
+
+  /* Every sound is rendered once into a buffer (with a soft echo baked in). Playing one is just a plain
+     buffer playback, so nothing is being synthesised while the case animation is busy drawing: no crackle. */
+  function renderBuffer(seconds, build) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const rate = actx.sampleRate;
+    const off = new OAC(2, Math.ceil(rate * seconds), rate);
+    const dry = off.createGain();
+    const lp = off.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 3400; lp.Q.value = 0.3;
+    lp.connect(off.destination);
+    dry.connect(lp);
+    const echo = off.createDelay(1); echo.delayTime.value = 0.27;
+    const fb = off.createGain(); fb.gain.value = 0.26;
+    const tone = off.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 1700;
+    const wet = off.createGain(); wet.gain.value = 0.3;
+    dry.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo);
+    tone.connect(wet); wet.connect(lp);
+    build(off, dry);
+    return off.startRendering();
+  }
+
+  /* A soft station-chime tone: round sine body, a little upper shimmer that fades faster, smooth edges. */
+  function chime(ctx, out, t, f, peak, dur) {
+    [[1, 1, 1], [2, 0.2, 0.55], [3, 0.06, 0.3]].forEach(pt => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * pt[0];
+      const g = ctx.createGain();
+      const len = dur * pt[2];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak * pt[1], t + 0.02);
+      g.gain.setTargetAtTime(0, t + 0.02, len / 4.5);
+      g.gain.setValueAtTime(0, t + 0.02 + len * 1.4);
+      o.connect(g); g.connect(out);
+      o.start(t);
+      o.stop(t + 0.02 + len * 1.4 + 0.05);
+    });
+  }
+
+  /* Notes of a bright major pentatonic, the scale most station melodies are built on. */
+  const N = { E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5 };
+  const HOVER_NOTES = [N.E5, N.G5, N.A5, N.C6, N.A5, N.G5, N.E5];
+
+  function prepareSounds() {
+    HOVER_NOTES.forEach((f, i) => {
+      renderBuffer(2.2, (ctx, out) => chime(ctx, out, 0, f, 0.09, 1.0)).then(b => { SOUNDS.hover[i] = b; });
+    });
+    /* click: a gentle two-note "pon-pon" */
+    renderBuffer(2.6, (ctx, out) => {
+      chime(ctx, out, 0, N.G5, 0.12, 0.9);
+      chime(ctx, out, 0.16, N.E5, 0.12, 1.1);
+    }).then(b => { SOUNDS.click = b; });
+    /* open: a short, rising departure-melody phrase that settles */
+    renderBuffer(5, (ctx, out) => {
+      [N.C5, N.E5, N.G5, N.A5, N.G5, N.E5, N.C5].forEach((f, i) => {
+        chime(ctx, out, 0.12 + i * 0.2, f, 0.1, i === 6 ? 1.8 : 0.95);
+      });
+    }).then(b => { SOUNDS.open = b; });
+  }
 
   function ensureAudio() {
     if (!soundOn) return false;
@@ -583,25 +645,7 @@
       if (!AC) return false;
       actx = new AC();
       actx.addEventListener("statechange", () => paintSoundBtn());
-
-      /* Clean signal path: master -> gentle compressor -> low-pass -> speakers, plus a soft filtered echo for warmth. */
-      master = actx.createGain();
-      master.gain.value = 0.85;
-      const comp = actx.createDynamicsCompressor();
-      comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 3;
-      comp.attack.value = 0.01; comp.release.value = 0.3;
-      const soft = actx.createBiquadFilter();
-      soft.type = "lowpass"; soft.frequency.value = 2800; soft.Q.value = 0.4;
-      comp.connect(soft); soft.connect(actx.destination);
-      master.connect(comp);
-
-      const echo = actx.createDelay(1);
-      echo.delayTime.value = 0.23;
-      const fb = actx.createGain(); fb.gain.value = 0.3;
-      const tone = actx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 1500;
-      const wet = actx.createGain(); wet.gain.value = 0.28;
-      master.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo);
-      tone.connect(wet); wet.connect(comp);
+      prepareSounds();
     }
     if (actx.state === "suspended") actx.resume();
     return actx.state === "running";
@@ -617,53 +661,34 @@
   }
   UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 
-  /* One soft sine note. Slow attack and a smooth fade to true silence, so there are no clicks or crackle at the edges. */
-  function voice(t, f0, f1, attack, dur, peak, partial) {
-    const parts = partial ? [[1, 1], [2, partial]] : [[1, 1]];
-    parts.forEach(pr => {
-      const o = actx.createOscillator();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f0 * pr[0], t);
-      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1 * pr[0], t + attack + dur);
-      const g = actx.createGain();
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(peak * pr[1], t + attack);
-      g.gain.setTargetAtTime(0, t + attack, dur / 4);
-      g.gain.setValueAtTime(0, t + attack + dur * 1.5);
-      o.connect(g); g.connect(master);
-      o.start(t);
-      o.stop(t + attack + dur * 1.5 + 0.05);
-    });
+  function playBuffer(buf, gain) {
+    if (!buf) return;
+    const s = actx.createBufferSource();
+    s.buffer = buf;
+    const g = actx.createGain();
+    g.gain.value = gain;
+    s.connect(g); g.connect(actx.destination);
+    s.start();
   }
 
-  const PENTA = [392, 440, 523.25, 587.33, 659.25, 783.99];
-
-  /* Hover: one quiet, round note; sweeping along the shelf walks up the scale. */
+  /* Hover: one soft chime; sweeping along the shelf climbs and falls through the scale. */
   function sndHover(a) {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
     if (t - lastHover < 0.09) return;
     lastHover = t;
     const idx = a && a.parentNode ? Array.prototype.indexOf.call(a.parentNode.children, a) : 2;
-    voice(t, PENTA[idx % PENTA.length], PENTA[idx % PENTA.length], 0.04, 0.5, 0.07, 0.15);
+    playBuffer(SOUNDS.hover[idx % HOVER_NOTES.length], 0.8);
   }
 
-  /* Click: a low, padded thump with one calm note on top. */
   function sndClick() {
     if (!ensureAudio()) return;
-    const t = actx.currentTime;
-    voice(t, 120, 72, 0.02, 0.3, 0.28, 0);
-    voice(t + 0.02, 261.63, 261.63, 0.05, 0.8, 0.05, 0.15);
+    playBuffer(SOUNDS.click, 0.9);
   }
 
-  /* Opening: a gentle rising arpeggio that settles on a low note. */
   function sndOpen() {
     if (!ensureAudio()) return;
-    const t = actx.currentTime;
-    voice(t + 0.10, 523.25, 523.25, 0.07, 0.9, 0.05, 0.12);
-    voice(t + 0.30, 659.25, 659.25, 0.07, 0.9, 0.05, 0.12);
-    voice(t + 0.50, 783.99, 783.99, 0.07, 1.0, 0.05, 0.12);
-    voice(t + 0.95, 196, 196, 0.06, 1.0, 0.07, 0.15);
+    playBuffer(SOUNDS.open, 0.9);
   }
 
   function paintSoundBtn() {

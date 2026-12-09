@@ -611,20 +611,18 @@
   const soundBtn = document.getElementById("soundBtn");
   let soundOn = true;
   try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
-  let actx = null, master = null, noiseBuf = null, lastHover = 0;
+  let actx = null, master = null, lastHover = 0;
 
   function ensureAudio() {
     if (!soundOn) return false;
     if (!actx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
-      actx = new AC();
+      /* "playback" asks for a large buffer so the animation cannot starve the audio and cause crackle. */
+      try { actx = new AC({ latencyHint: "playback" }); } catch (e) { actx = new AC(); }
       master = actx.createGain();
-      master.gain.value = 0.9;
-      const soft = actx.createBiquadFilter();
-      soft.type = "lowpass"; soft.frequency.value = 3200;
-      soft.connect(actx.destination);
-      master.connect(soft);
+      master.gain.value = 0.5;
+      master.connect(actx.destination);
     }
     if (actx.state === "suspended") actx.resume();
     return actx.state === "running";
@@ -634,55 +632,48 @@
   function unlockAudio() { ensureAudio(); }
   ["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
 
-  function tone(t, f0, f1, dur, peak, type) {
-    const o = actx.createOscillator();
-    o.type = type || "sine";
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master);
-    o.start(t);
-    o.stop(t + dur + 0.03);
+  /* One xylophone note: a pure sine plus a quiet bright overtone, a 5 ms fade-in, then a smooth decay to silence.
+     Only oscillators are used, so there is no noise anywhere. */
+  function bar(t, f, vel) {
+    const dur = 1.1;
+    [[1, 1, dur], [4, 0.14, dur * 0.25]].forEach(p => {
+      const o = actx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * p[0];
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vel * p[1], t + 0.005);
+      g.gain.setTargetAtTime(0, t + 0.005, p[2] / 5);
+      o.connect(g); g.connect(master);
+      o.start(t);
+      o.stop(t + p[2] * 1.6);
+    });
   }
 
-  /* A soft, round bell-like note: sine with a faint octave, slow decay. */
-  function note(t, f, dur, peak) {
-    tone(t, f, f, dur, peak, "sine");
-    tone(t, f * 2, f * 2, dur * 0.6, peak * 0.18, "sine");
-  }
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880];
 
-  const PENTA = [392, 440, 523.25, 587.33, 659.25];
-
-  /* Hover: one quiet pentatonic note over a breath of air. */
+  /* Hover: one soft note. */
   function sndHover() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    if (t - lastHover < 0.09) return;
+    if (t - lastHover < 0.12) return;
     lastHover = t;
-    note(t, PENTA[Math.floor(Math.random() * PENTA.length)], 0.55, 0.03);
+    bar(t, PENTA[Math.floor(Math.random() * PENTA.length)], 0.12);
   }
 
-  /* Click: a warm, low thump with a calm open fifth. */
+  /* Click: two notes together. */
   function sndClick() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    tone(t, 118, 70, 0.26, 0.2, "sine");
-    note(t + 0.02, 261.63, 0.9, 0.045);
-    note(t + 0.02, 392, 0.9, 0.035);
+    bar(t, 392, 0.2);
+    bar(t, 523.25, 0.16);
   }
 
-  /* Opening: no noise, just a slow, soft swell of notes that rises with the lid and settles on a low note. */
+  /* Opening: a slow rising run of four notes, timed to the lid. */
   function sndOpen() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    tone(t, 90, 62, 0.9, 0.05, "sine");
-    note(t + 0.15, 392, 1.8, 0.026);
-    note(t + 0.55, 523.25, 1.8, 0.026);
-    note(t + 0.95, 659.25, 1.9, 0.024);
-    note(t + 1.45, 196, 2.0, 0.04);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bar(t + 0.1 + i * 0.4, f, 0.16));
   }
 
   function paintSoundBtn() {

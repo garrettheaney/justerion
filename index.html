@@ -237,22 +237,22 @@
   .caption.idle .c-t { font-size: 1.05rem; font-weight: 400; color: var(--grey); }
 
   /* ---------- opening the case ---------- */
-  .opener { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; perspective: 1500px; background: rgba(18,14,11,0); transition: background-color .35s, opacity .45s; overflow: hidden; }
+  .opener { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; perspective: 1500px; background: rgba(18,14,11,0); transition: background-color .25s, opacity .3s; overflow: hidden; }
   .opener.in { background: rgba(18,14,11,.84); }
   .opener.out { opacity: 0; pointer-events: none; }
-  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.82); transition: transform .9s cubic-bezier(.5,.1,.2,1), opacity .3s; }
+  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.82); transition: transform .6s cubic-bezier(.5,.1,.2,1), opacity .25s; }
   .opener.in .case { opacity: 1; transform: scale(1); }
   .opener.open .case { transform: translateX(50%) scale(1); }
   .case .tray { position: absolute; inset: 0; display: grid; place-items: center; background: #e6e4dd; border: 1px solid #000; box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55); }
   .case .tray { box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset 7px 0 7px -7px rgba(0,0,0,.28); }
   .case .tray::before { content: ""; position: absolute; inset: 0.45rem; border: 1px solid #cfcdc5; }
   .case .tdisc { width: 82%; height: 82%; position: relative; }
-  .case .lid { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,0,.55,1); }
+  .case .lid { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.45,0,.55,1); }
   .opener.open .lid { transform: rotateY(-180deg); }
   .case .face { position: absolute; inset: 0; border: 1px solid #000; padding: 1rem; display: flex; flex-direction: column; }
-  .case .front { background: var(--c); color: #fff; transition: visibility 0s linear .5s; }
+  .case .front { background: var(--c); color: #fff; transition: visibility 0s linear .325s; }
   .opener.open .front { visibility: hidden; }
-  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset -7px 0 7px -7px rgba(0,0,0,.28); visibility: hidden; transition: visibility 0s linear .5s; }
+  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset -7px 0 7px -7px rgba(0,0,0,.28); visibility: hidden; transition: visibility 0s linear .325s; }
   .opener.open .inside { visibility: visible; }
   .case .fn { align-self: flex-start; padding: 0.15rem 0.45rem; background: #fff; color: var(--c); font-family: var(--dot); font-size: 0.9rem; }
   .case .flogo { width: 2.6rem; height: 2.6rem; margin-top: 1rem; }
@@ -301,7 +301,6 @@
     .lede { max-width: none; }
     .topbar .tb-left::before { display: none; }
   }
-  .snd-hint { font-weight: 400; letter-spacing: 0.1em; opacity: .65; }
   .case, .case .lid { will-change: transform; }
 </style>
 </head>
@@ -571,12 +570,13 @@
   }
 
   /* ---------- sound (synthesised, no audio files) ---------- */
-  const SND_KEY = "the-shelf-sound-v1";
+  const SND_KEY = "the-shelf-sound-v2";
   const soundBtn = document.getElementById("soundBtn");
-  let soundOn = true;
-  try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
+  let soundOn = false;
+  try { soundOn = localStorage.getItem(SND_KEY) === "on"; } catch (e) { soundOn = false; }
   let actx = null, lastHover = -1;
-  const SOUNDS = { hover: [] };
+  const SOUNDS = { hover: [], bowl: null, welcome: null };
+  let welcomePending = false;
   const voices = {};
 
   /* Every sound is rendered once into a buffer. Playing one is plain buffer playback, so nothing is
@@ -620,6 +620,25 @@
     });
   }
 
+  /* A singing-bowl strike: a low fundamental and a slightly detuned twin (the slow shimmer), plus the bowl's
+     inharmonic overtones, which die away faster. Soft attack, long smooth decay, no noise. */
+  function bowl(ctx, out, t, f, peak, dur) {
+    [[1, 1, 1, 0], [1, 0.8, 1, 1.6], [2.74, 0.32, 0.55, 0], [2.74, 0.2, 0.55, 2.1], [5.2, 0.07, 0.3, 0]].forEach(pt => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * pt[0] + pt[3];
+      const g = ctx.createGain();
+      const len = dur * pt[2];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak * pt[1], t + 0.03);
+      g.gain.setTargetAtTime(0, t + 0.03, len / 5);
+      g.gain.setValueAtTime(0, t + 0.03 + len * 1.3);
+      o.connect(g); g.connect(out);
+      o.start(t);
+      o.stop(t + 0.03 + len * 1.3 + 0.05);
+    });
+  }
+
   /* A low, warm run of major-pentatonic notes, the scale most station melodies are built on. */
   const N = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440 };
   const HOVER_NOTES = [N.C4, N.D4, N.E4, N.G4, N.A4, N.G4, N.E4];
@@ -628,6 +647,14 @@
     HOVER_NOTES.forEach((f, i) => {
       renderBuffer(1.8, 0, (ctx, out) => chime(ctx, out, 0, f, 0.14, 0.9)).then(b => { SOUNDS.hover[i] = b; });
     });
+    /* click anywhere: one low singing-bowl strike (E3) */
+    renderBuffer(8.5, 0.14, (ctx, out) => bowl(ctx, out, 0, 164.81, 0.1, 6)).then(b => { SOUNDS.bowl = b; });
+    /* welcome: three bowls rising through an open fifth and octave (E3, B3, E4) */
+    renderBuffer(9, 0.16, (ctx, out) => {
+      bowl(ctx, out, 0, 164.81, 0.09, 5.5);
+      bowl(ctx, out, 0.5, 246.94, 0.075, 5);
+      bowl(ctx, out, 1.0, 329.63, 0.06, 5);
+    }).then(b => { SOUNDS.welcome = b; tryWelcome(); });
   }
 
   function ensureAudio() {
@@ -636,7 +663,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       try { actx = new AC({ latencyHint: "playback" }); } catch (e) { actx = new AC(); }
-      actx.addEventListener("statechange", () => paintSoundBtn());
+      actx.addEventListener("statechange", () => { paintSoundBtn(); tryWelcome(); });
       prepareSounds();
     }
     if (actx.state === "suspended") actx.resume();
@@ -689,18 +716,53 @@
     playBuffer("hover", SOUNDS.hover[idx % HOVER_NOTES.length], 0.85);
   }
 
+  /* Click anywhere (except a spine, which opens a case in silence): a low singing-bowl strike. */
+  let lastBowl = -1;
+  function sndBowl() {
+    if (opening || !ensureAudio()) return;
+    const t = actx.currentTime;
+    if (t - lastBowl < 0.35) return;
+    lastBowl = t;
+    fadeOut("hover", 0.15);
+    playBuffer("bowl", SOUNDS.bowl, 0.95);
+  }
+
+  /* Turning sound on: a welcoming rise of three bowls, played as soon as audio is running and ready. */
+  function tryWelcome() {
+    if (!welcomePending || !soundOn) return;
+    if (!actx || actx.state !== "running" || !SOUNDS.welcome) return;
+    welcomePending = false;
+    fadeOut("hover", 0.1);
+    fadeOut("bowl", 0.2);
+    playBuffer("welcome", SOUNDS.welcome, 0.95);
+  }
+
+  function soundLive() { return soundOn && !!actx && actx.state === "running"; }
   function paintSoundBtn() {
-    const locked = soundOn && !(actx && actx.state === "running");
-    soundBtn.innerHTML = "Sound: " + (soundOn ? "on" : "off") + (locked ? ' <span class="snd-hint">\u00b7 click anywhere to start</span>' : "");
-    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    const live = soundLive();
+    soundBtn.textContent = live ? "Turn off Sound" : "Turn on Sound";
+    soundBtn.setAttribute("aria-pressed", String(live));
   }
   soundBtn.addEventListener("click", () => {
-    soundOn = !soundOn;
+    if (soundLive()) {
+      soundOn = false;
+      welcomePending = false;
+      Object.keys(voices).forEach(k => fadeOut(k, 0.25));
+    } else {
+      soundOn = true;
+      welcomePending = true;
+      ensureAudio();
+      tryWelcome();
+    }
     try { localStorage.setItem(SND_KEY, soundOn ? "on" : "off"); } catch (e) { /* storage blocked */ }
     paintSoundBtn();
-    if (soundOn) sndHover();
   });
   paintSoundBtn();
+
+  document.addEventListener("click", e => {
+    if (e.target.closest && e.target.closest(".dvd, #soundBtn, input, textarea, select, label")) return;
+    sndBowl();
+  });
 
   /* Shelf: one DVD spine per disc. Spine number, logo, title set vertically, year. */
   function spineHtml(d) {
@@ -765,10 +827,10 @@
     link.classList.add("taken");
     void ov.offsetWidth;
     ov.classList.add("in");
-    setTimeout(() => ov.classList.add("open"), 400);
-    setTimeout(() => { location.hash = s; }, 1500);
-    setTimeout(() => ov.classList.add("out"), 1600);
-    setTimeout(() => { ov.remove(); opening = false; }, 2150);
+    setTimeout(() => ov.classList.add("open"), 250);
+    setTimeout(() => { location.hash = s; }, 1000);
+    setTimeout(() => ov.classList.add("out"), 1100);
+    setTimeout(() => { ov.remove(); opening = false; }, 1450);
   }
 
   /* Full page for one film. */

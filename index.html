@@ -299,23 +299,21 @@
   .caption.idle .c-t { font-size: 1.05rem; font-weight: 400; color: var(--grey); }
 
   /* ---------- opening the case ---------- */
-  .opener { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; perspective: 1500px; background: rgba(18,14,11,0); transition: background-color .35s, opacity .45s; overflow: hidden; }
+  .opener { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; perspective: 1500px; background: rgba(18,14,11,0); transition: background-color .5s, opacity .7s ease; overflow: hidden; }
   .opener.in { background: rgba(18,14,11,.84); }
   .opener.out { opacity: 0; pointer-events: none; }
-  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.82); transition: transform .9s cubic-bezier(.5,.1,.2,1), opacity .3s; }
+  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.88); will-change: transform; transition: transform 1.5s cubic-bezier(.45,0,.2,1), opacity .5s ease; }
   .opener.in .case { opacity: 1; transform: scale(1); }
   .opener.open .case { transform: translateX(50%) scale(1); }
-  .case .tray { position: absolute; inset: 0; display: grid; place-items: center; background: #e6e4dd; border: 1px solid #000; box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55); }
+  .case .tray { position: absolute; inset: 0; transform: translateZ(-1px); display: grid; place-items: center; background: #e6e4dd; border: 1px solid #000; box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55); }
   .case .tray { box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset 7px 0 7px -7px rgba(0,0,0,.28); }
   .case .tray::before { content: ""; position: absolute; inset: 0.45rem; border: 1px solid #cfcdc5; }
   .case .tdisc { width: 82%; height: 82%; position: relative; }
-  .case .lid { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,0,.55,1); }
+  .case .lid { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; will-change: transform; transition: transform 1.8s cubic-bezier(.45,.05,.3,1); }
   .opener.open .lid { transform: rotateY(-180deg); }
-  .case .face { position: absolute; inset: 0; border: 1px solid #000; padding: 1rem; display: flex; flex-direction: column; }
-  .case .front { background: var(--c); color: #fff; transition: visibility 0s linear .5s; }
-  .opener.open .front { visibility: hidden; }
-  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset -7px 0 7px -7px rgba(0,0,0,.28); visibility: hidden; transition: visibility 0s linear .5s; }
-  .opener.open .inside { visibility: visible; }
+  .case .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid #000; padding: 1rem; display: flex; flex-direction: column; }
+  .case .front { background: var(--c); color: #fff;  }
+  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset -7px 0 7px -7px rgba(0,0,0,.28); }
   .case .fn { align-self: flex-start; padding: 0.15rem 0.45rem; background: #fff; color: var(--c); font-family: var(--dot); font-size: 0.9rem; }
   .case .flogo { width: 2.6rem; height: 2.6rem; margin-top: 1rem; }
   .case .ft { margin-top: auto; font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.5rem); line-height: 1.1; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -624,17 +622,21 @@
       master = actx.createGain();
       master.gain.value = 0.9;
       const soft = actx.createBiquadFilter();
-      soft.type = "lowpass"; soft.frequency.value = 4500;
+      soft.type = "lowpass"; soft.frequency.value = 3200;
       soft.connect(actx.destination);
       master.connect(soft);
       const len = Math.floor(actx.sampleRate * 1.8);
       const ir = actx.createBuffer(2, len, actx.sampleRate);
       for (let c = 0; c < 2; c++) {
         const d = ir.getChannelData(c);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        let prev = 0;
+        for (let i = 0; i < len; i++) {
+          prev = prev * 0.9 + (Math.random() * 2 - 1) * 0.1;   /* low-passed, so the tail is a soft wash and not hiss */
+          d[i] = prev * Math.pow(1 - i / len, 3) * 3;
+        }
       }
       const verb = actx.createConvolver(); verb.buffer = ir;
-      const wet = actx.createGain(); wet.gain.value = 0.4;
+      const wet = actx.createGain(); wet.gain.value = 0.3;
       master.connect(verb); verb.connect(wet); wet.connect(soft);
       noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
       const data = noiseBuf.getChannelData(0);
@@ -671,7 +673,7 @@
     o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = actx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.03);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(master);
     o.start(t);
@@ -705,15 +707,15 @@
     note(t + 0.02, 392, 0.9, 0.035);
   }
 
-  /* Opening: a slow swell of air and a gentle rising arpeggio that settles on a low note. */
+  /* Opening: no noise, just a slow, soft swell of notes that rises with the lid and settles on a low note. */
   function sndOpen() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    noiseBurst(t, 0.8, "lowpass", 250, 1100, 0.6, 0.05);
-    note(t + 0.10, 523.25, 1.0, 0.032);
-    note(t + 0.28, 659.25, 1.0, 0.032);
-    note(t + 0.46, 783.99, 1.1, 0.03);
-    note(t + 0.95, 196, 1.1, 0.045);
+    tone(t, 90, 62, 0.9, 0.05, "sine");
+    note(t + 0.15, 392, 1.8, 0.026);
+    note(t + 0.55, 523.25, 1.8, 0.026);
+    note(t + 0.95, 659.25, 1.9, 0.024);
+    note(t + 1.45, 196, 2.0, 0.04);
   }
 
   function paintSoundBtn() {
@@ -791,10 +793,10 @@
     link.classList.add("taken");
     void ov.offsetWidth;
     ov.classList.add("in");
-    setTimeout(() => { ov.classList.add("open"); sndOpen(); }, 400);
-    setTimeout(() => { location.hash = s; }, 1500);
-    setTimeout(() => ov.classList.add("out"), 1600);
-    setTimeout(() => { ov.remove(); opening = false; }, 2150);
+    setTimeout(() => { ov.classList.add("open"); sndOpen(); }, 600);
+    setTimeout(() => { location.hash = s; }, 2800);
+    setTimeout(() => ov.classList.add("out"), 2900);
+    setTimeout(() => { ov.remove(); opening = false; }, 3700);
   }
 
   /* Full page for one film. */

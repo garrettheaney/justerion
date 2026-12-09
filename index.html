@@ -330,6 +330,8 @@
     .dvd, .case, .case .lid { transition: none; }
     .detail:not([hidden]) { animation: none; }
   }
+  .btn.script { background: var(--ink); color: var(--paper); }
+  .btn.script:hover { background: var(--red); border-color: var(--red); }
   .snd { flex: none; align-self: center; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
   .snd:hover { background: var(--ink); color: var(--paper); }
 </style>
@@ -410,6 +412,7 @@
     <div class="foot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg><span>The Justerion Collection</span></div>
     <p>Ratings and notes are saved in this browser only. Other visitors rate for themselves.</p>
     <p>Price buttons open live searches: eBay shows sold listings and Amazon shows current retail.</p>
+    <p>Read Script opens a search for the screenplay in a new tab; set script: "url" on a disc to point it at a specific page.</p>
     <p>A cover appears on a title’s own page when its image is in the img folder.</p>
     <p>Set in Helvetica Neue and DotGothic16</p>
   </footer>
@@ -461,7 +464,7 @@
       credits: [["Director", "Masaki Kobayashi"], ["Writer", "Shinobu Hashimoto"], ["Cast", "Tatsuya Nakadai, Shima Iwashita, Akira Ishihama"]] },
     { no: 20, title: "The Human Condition", spine: "480", sort: 480, year: "1959–1961", y: 1959,
       credits: [["Director", "Masaki Kobayashi"], ["Writer", "Zenzō Matsuyama"], ["Cast", "Tatsuya Nakadai, Michiyo Aratama, Ineko Arima"]] },
-    { no: 21, title: "Antonio Gaudí", spine: "425", sort: 425, year: "1984", y: 1984,
+    { no: 21, title: "Antonio Gaudí", script: false, spine: "425", sort: 425, year: "1984", y: 1984,
       credits: [["Director", "Hiroshi Teshigahara"], ["Music", "Tōru Takemitsu"]] },
     { no: 22, title: "Woman in the Dunes", spine: "394", sort: 394, year: "1964", y: 1964,
       credits: [["Director", "Hiroshi Teshigahara"], ["Writer", "Kōbō Abe"], ["Cast", "Eiji Okada, Kyōko Kishida"]] },
@@ -516,6 +519,19 @@
   };
   DISCS.forEach(d => { const e = EXTRA[d.no]; d.genre = e[0]; d.mpaa = e[1]; d.blurb = e[2]; });
 
+  /* Spoken language(s) and subtitle track per disc, keyed by shelf number. */
+  const LANG = {
+    1: ["French, Spanish", "English"], 2: ["French", "English"], 3: ["Spanish", "English"],
+    4: ["Russian", "English"], 5: ["Russian", "English"], 6: ["Russian", "English"],
+    7: ["Russian", "English"], 8: ["Russian", "English"],
+    21: ["None (no dialogue)", "None"]
+  };
+  DISCS.forEach(d => {
+    const l = LANG[d.no] || ["Japanese", "English"];
+    d.lang = l[0]; d.subs = l[1];
+    d.credits.push(["Language", l[0]], ["Subtitles", l[1]]);
+  });
+
   const KEY = "the-shelf-ratings-v1";
   const NOTES_KEY = "the-shelf-notes-v1";
   const BASE_TITLE = document.title;
@@ -550,7 +566,10 @@
     const ebay = "https://www.ebay.com/sch/i.html?_nkw=" + term + "&LH_Sold=1&LH_Complete=1";
     const amazon = "https://www.amazon.com/s?k=" + term + "&i=movies-tv";
     const t = esc(d.title);
-    return '<a class="btn" href="' + ebay + '" target="_blank" rel="noopener" aria-label="eBay sold listings for ' + t + '">eBay sold</a>' +
+    const script = d.script === false ? "" :
+      '<a class="btn script" href="' + (d.script || "https://www.google.com/search?q=" + encodeURIComponent('"' + d.title + '" screenplay script')) +
+      '" target="_blank" rel="noopener" aria-label="Read the script of ' + t + '">Read Script</a>';
+    return script + '<a class="btn" href="' + ebay + '" target="_blank" rel="noopener" aria-label="eBay sold listings for ' + t + '">eBay sold</a>' +
            '<a class="btn" href="' + amazon + '" target="_blank" rel="noopener" aria-label="Amazon results for ' + t + '">Amazon</a>';
   }
 

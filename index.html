@@ -302,18 +302,19 @@
   .opener { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; perspective: 1500px; background: rgba(18,14,11,0); transition: background-color .35s, opacity .45s; overflow: hidden; }
   .opener.in { background: rgba(18,14,11,.84); }
   .opener.out { opacity: 0; pointer-events: none; }
-  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.82) rotateX(6deg); transition: transform .9s cubic-bezier(.5,.1,.2,1), opacity .3s; }
-  .opener.in .case { opacity: 1; transform: scale(1) rotateX(6deg); }
-  .opener.open .case { transform: translateX(50%) scale(1) rotateX(6deg); }
+  .case { position: relative; width: min(17rem, 42vw); aspect-ratio: 13 / 18; transform-style: preserve-3d; opacity: 0; transform: scale(.82); transition: transform .9s cubic-bezier(.5,.1,.2,1), opacity .3s; }
+  .opener.in .case { opacity: 1; transform: scale(1); }
+  .opener.open .case { transform: translateX(50%) scale(1); }
   .case .tray { position: absolute; inset: 0; display: grid; place-items: center; background: #e6e4dd; border: 1px solid #000; box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55); }
+  .case .tray { box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset 7px 0 7px -7px rgba(0,0,0,.28); }
   .case .tray::before { content: ""; position: absolute; inset: 0.45rem; border: 1px solid #cfcdc5; }
   .case .tdisc { width: 82%; height: 82%; position: relative; }
-  .case .cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,0,.55,1); }
-  .opener.open .cover { transform: rotateY(-172deg); }
+  .case .lid { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,0,.55,1); }
+  .opener.open .lid { transform: rotateY(-180deg); }
   .case .face { position: absolute; inset: 0; border: 1px solid #000; padding: 1rem; display: flex; flex-direction: column; }
   .case .front { background: var(--c); color: #fff; transition: visibility 0s linear .5s; }
   .opener.open .front { visibility: hidden; }
-  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); visibility: hidden; transition: visibility 0s linear .5s; }
+  .case .inside { transform: rotateY(180deg); background: #f4f2ec; color: var(--ink); box-shadow: 0 1.6rem 2.4rem rgba(0,0,0,.55), inset -7px 0 7px -7px rgba(0,0,0,.28); visibility: hidden; transition: visibility 0s linear .5s; }
   .opener.open .inside { visibility: visible; }
   .case .fn { align-self: flex-start; padding: 0.15rem 0.45rem; background: #fff; color: var(--c); font-family: var(--dot); font-size: 0.9rem; }
   .case .flogo { width: 2.6rem; height: 2.6rem; margin-top: 1rem; }
@@ -326,7 +327,7 @@
   @keyframes rise { from { opacity: 0; transform: translateY(0.8rem); } to { opacity: 1; transform: none; } }
   .detail:not([hidden]) { animation: rise .5s ease both; }
   @media (prefers-reduced-motion: reduce) {
-    .dvd, .case, .case .cover { transition: none; }
+    .dvd, .case, .case .lid { transition: none; }
     .detail:not([hidden]) { animation: none; }
   }
   .snd { flex: none; align-self: center; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
@@ -602,8 +603,20 @@
       if (!AC) return false;
       actx = new AC();
       master = actx.createGain();
-      master.gain.value = 0.8;
-      master.connect(actx.destination);
+      master.gain.value = 0.9;
+      const soft = actx.createBiquadFilter();
+      soft.type = "lowpass"; soft.frequency.value = 4500;
+      soft.connect(actx.destination);
+      master.connect(soft);
+      const len = Math.floor(actx.sampleRate * 1.8);
+      const ir = actx.createBuffer(2, len, actx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = ir.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+      const verb = actx.createConvolver(); verb.buffer = ir;
+      const wet = actx.createGain(); wet.gain.value = 0.4;
+      master.connect(verb); verb.connect(wet); wet.connect(soft);
       noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
       const data = noiseBuf.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -646,32 +659,42 @@
     o.stop(t + dur + 0.03);
   }
 
-  /* A case sliding against its neighbours. */
+  /* A soft, round bell-like note: sine with a faint octave, slow decay. */
+  function note(t, f, dur, peak) {
+    tone(t, f, f, dur, peak, "sine");
+    tone(t, f * 2, f * 2, dur * 0.6, peak * 0.18, "sine");
+  }
+
+  const PENTA = [392, 440, 523.25, 587.33, 659.25];
+
+  /* Hover: one quiet pentatonic note over a breath of air. */
   function sndHover() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    if (t - lastHover < 0.07) return;
+    if (t - lastHover < 0.09) return;
     lastHover = t;
-    noiseBurst(t, 0.16, "bandpass", 480 + Math.random() * 200, 1500, 1.2, 0.07);
-    tone(t, 170, 120, 0.05, 0.05);
+    note(t, PENTA[Math.floor(Math.random() * PENTA.length)], 0.55, 0.03);
+    noiseBurst(t, 0.24, "lowpass", 350, 800, 0.5, 0.022);
   }
 
-  /* Grabbing the case: a dull thunk and a plastic click. */
+  /* Click: a warm, low thump with a calm open fifth. */
   function sndClick() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    tone(t, 150, 55, 0.14, 0.35);
-    noiseBurst(t, 0.04, "highpass", 2500, 4000, 0.7, 0.2);
+    tone(t, 118, 70, 0.26, 0.2, "sine");
+    note(t + 0.02, 261.63, 0.9, 0.045);
+    note(t + 0.02, 392, 0.9, 0.035);
   }
 
-  /* The latch pops, the cover swishes round, and it lands open. */
+  /* Opening: a slow swell of air and a gentle rising arpeggio that settles on a low note. */
   function sndOpen() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    noiseBurst(t, 0.05, "bandpass", 3200, 3200, 2, 0.22);
-    noiseBurst(t + 0.03, 0.6, "bandpass", 700, 1900, 1.5, 0.08);
-    tone(t + 0.95, 220, 110, 0.08, 0.15);
-    noiseBurst(t + 0.95, 0.03, "highpass", 2500, 3500, 0.7, 0.12);
+    noiseBurst(t, 0.8, "lowpass", 250, 1100, 0.6, 0.05);
+    note(t + 0.10, 523.25, 1.0, 0.032);
+    note(t + 0.28, 659.25, 1.0, 0.032);
+    note(t + 0.46, 783.99, 1.1, 0.03);
+    note(t + 0.95, 196, 1.1, 0.045);
   }
 
   function paintSoundBtn() {
@@ -736,7 +759,7 @@
     ov.innerHTML =
       '<div class="case">' +
         '<div class="tray"><svg class="tdisc" viewBox="0 0 100 100" style="color:' + c + '"><circle cx="50" cy="50" r="49" fill="#fff"/><use href="#disc"/></svg></div>' +
-        '<div class="cover">' +
+        '<div class="lid">' +
           '<div class="face front"><span class="fn">' + esc(d.spine) + '</span>' +
             '<svg class="flogo" aria-hidden="true"><use href="#jmark"/></svg>' +
             '<div class="ft">' + esc(d.title) + '</div><div class="fy">' + esc(d.year) + " \u00b7 " + esc(d.genre) + '</div></div>' +

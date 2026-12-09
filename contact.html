@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contact | The Justerion Collection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--paper:#fff;--grey:#5c5c5c;--rule:#d6d6d6;--red:#da291c;--lcd:#ffb000;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--dot:"DotGothic16","Courier New",monospace;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid #003da5;outline-offset:3px}
+.wrap{max-width:78rem;margin:0 auto;padding:0 1.25rem}
+.vh{position:absolute;width:0;height:0;overflow:hidden}
+.caps,.topbar,.back,dt,.foot,.btn{font-size:.74rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem 2rem;padding:.6rem 0;background:var(--ink);color:#fff;box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
+.board{font:1rem/1.2 var(--dot);letter-spacing:0;text-transform:none;color:var(--lcd)}
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem 0}
+.home{display:flex;align-items:center;gap:1.2rem;text-decoration:none}
+.home svg{width:clamp(4rem,9vw,6.5rem);aspect-ratio:1}
+.home b{display:block;font-size:clamp(2rem,6.5vw,4.4rem);font-weight:800;line-height:.9;text-transform:uppercase;letter-spacing:.035em}
+.home span{display:block;letter-spacing:.55em}
+.rule{height:3px;background:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,22rem) 1fr;gap:3rem;align-items:center;padding:2.5rem 0}
+.card{margin:0;border:1px solid var(--ink)}
+.card button{display:block;width:100%;padding:0;border:0;background:#f1f1f1;cursor:pointer}
+.card svg{display:block;width:100%}
+figcaption{display:flex;justify-content:space-between;gap:1rem;padding:.4rem .7rem;background:var(--ink);color:#fff;font-family:var(--dot)}
+#pendant{transform-origin:200px 285px}
+.swing #pendant{animation:swing 1.4s ease-out}
+@keyframes swing{15%{transform:rotate(16deg)}35%{transform:rotate(-12deg)}55%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
+h1{margin:0 0 1rem;font-size:clamp(2.6rem,7vw,5rem);line-height:.95;letter-spacing:-.025em}
+.lede{margin:0 0 1.2rem;padding-left:1.25rem;border-left:2px solid var(--ink);font:italic 1.4rem/1.35 var(--serif)}
+p{max-width:38rem}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-block:2px solid var(--ink)}
+dl div{display:flex;flex-direction:column-reverse;padding:1rem 0}
+dt{color:var(--grey)}
+dd{margin:0;font:clamp(2rem,6vw,4rem)/1.1 var(--dot)}
+h2{margin:3rem 0 .3rem;font-size:1.8rem;letter-spacing:-.015em}
+.case{margin-top:1.2rem;padding:1rem 1rem 0;background:#1d1611;border:.7rem solid #5b4230}
+#wall{display:flex;flex-wrap:wrap;gap:2px;padding-bottom:1rem}
+#wall i{width:5px;height:26px;background:#f1efe8}
+#wall i.r{background:var(--red)}
+#wall i.lit{background:var(--lcd);transform:translateY(-6px)}
+.pull{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:1rem 0 3rem}
+.btn{padding:.7rem 1rem;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-family:var(--sans);cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--ink);color:#fff}
+output{font:1.1rem var(--dot)}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 0 2.5rem;border-top:1px solid var(--ink)}
+.foot{display:flex;align-items:center;gap:.8rem}
+.foot svg{width:2.4rem;height:2.4rem}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:2rem}.card{max-width:22rem}}
+@media(prefers-reduced-motion:reduce){.swing #pendant{animation:none}}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:3rem;padding:1rem 0 3rem}
+label{display:block;margin:1rem 0 .3rem;font-weight:700}
+input,select,textarea{width:100%;padding:.65rem .75rem;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:inherit}
+textarea{min-height:10rem;resize:vertical}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.row input{flex:1;min-width:12rem}
+aside section{padding:0 0 1.2rem;margin-bottom:1.2rem;border-bottom:2px solid var(--ink)}
+aside h2{margin:0 0 .4rem}
+.big{font:1.5rem var(--dot);overflow-wrap:anywhere;margin:.3rem 0}
+#browse{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;margin-top:.8rem;padding:1.2rem .8rem .8rem;background:#1d1611;border:.6rem solid #5b4230}
+#browse button{flex:none;width:2.6rem;height:15rem;padding:.5rem 0;border:0;background:#f1efe8;color:#000;writing-mode:vertical-rl;font:700 .74rem var(--sans);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#browse button:hover,#browse button[aria-pressed=true]{background:var(--red);color:#fff;transform:translateY(-.6rem)}
+#browse[hidden],#browse [hidden]{display:none}
+.grid>div{min-width:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg class="vh" aria-hidden="true">
+  <symbol id="jmark" viewBox="0 0 100 100"><clipPath id="jclip"><path d="M0 0H100V26L60 47V100H0Z"/></clipPath><g transform="rotate(20 50 50)"><g transform="translate(100 0) scale(-1 1)"><g clip-path="url(#jclip)"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="24"/></g></g></g></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="topbar"><span>Home Video Library</span><span class="board">Contact</span></div>
+  <div class="mast">
+    <a class="home" href="index.html" title="Back to the shelf">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg>
+      <span><span class="caps">The</span><b>Justerion</b><span class="caps">Collection</span></span>
+    </a>
+    <a class="btn" href="index.html">Back to the shelf</a>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<main>
+<h1 style="margin-top:2rem">Talk films.</h1>
+<p class="lede">Pick a title, say your piece, send it to Justin.</p>
+<div class="grid">
+<div>
+  <label for="film">Which film?</label>
+  <div class="row" style="margin:0">
+    <input id="film" placeholder="Start typing a title, or enter any film" autocomplete="off">
+    <button type="button" class="btn" id="surprise" hidden>Surprise me</button>
+  </div>
+  <div id="browse" role="group" aria-label="Browse the shelf" hidden></div>
+  <p><output id="picked" aria-live="polite"></output></p>
+  <label for="why">What’s this about?</label>
+  <select id="why"><option>Let’s discuss it</option><option>I have a recommendation</option><option>Can I borrow it?</option><option>You should upgrade your copy</option><option>Just saying hello</option></select>
+  <label for="name">Your name</label><input id="name" autocomplete="name">
+  <label for="from">Your email</label><input id="from" type="email" autocomplete="email">
+  <label for="msg">Message</label><textarea id="msg" placeholder="Best scene, worst take, what to watch next"></textarea>
+  <div class="row"><button type="button" class="btn" id="send">Send message</button><button type="button" class="btn" id="copy">Copy message</button></div>
+  <p><output id="out" aria-live="polite"></output></p>
+</div>
+<aside>
+  <section><h2>Email</h2><p class="big">justin@justerion.com</p><a class="btn" href="mailto:justin@justerion.com">Write an email</a></section>
+  <section><h2>Phone</h2><p class="big">1-800-JUSTERION</p><p>Placeholder number. Not in service yet.</p></section>
+  <section><h2>Instagram</h2><p>Follow the shelf, or send a message about what’s on it.</p><div id="ig" class="row"><span class="big">Coming soon</span></div></section>
+</aside>
+</div>
+</main>
+
+<footer>
+  <div class="foot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg><span>The Justerion Collection</span></div>
+  <a class="btn" href="index.html">Browse the shelf</a>
+</footer>
+</div>
+
+<script>
+const FORM_ENDPOINT = ""; // paste your Formspree form URL here to send from the page
+const INSTAGRAM = "";     // Instagram username, without the @
+const $ = id => document.getElementById(id);
+if (INSTAGRAM) $("ig").innerHTML = '<a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/' + INSTAGRAM + '/">Follow @' + INSTAGRAM + '</a><a class="btn" target="_blank" rel="noopener" href="https://ig.me/m/' + INSTAGRAM + '">Send a DM</a>';
+
+// The shelf fills itself from the titles in index.html.
+function stock(titles) {
+  const box = $("browse");
+  const choose = b => {
+    $("film").value = b.title;
+    [...box.children].forEach(x => { x.hidden = false; x.setAttribute("aria-pressed", x === b); });
+    $("picked").textContent = "Selected: " + b.title;
+    box.scrollTo({ left: b.offsetLeft - box.offsetLeft - box.clientWidth / 2, behavior: "smooth" });
+  };
+  titles.forEach(x => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = b.title = x;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => choose(b);
+    box.appendChild(b);
+  });
+  $("film").oninput = () => {
+    const q = $("film").value.toLowerCase();
+    [...box.children].forEach(x => { x.hidden = !x.title.toLowerCase().includes(q); x.setAttribute("aria-pressed", "false"); });
+    $("picked").textContent = "";
+  };
+  box.hidden = $("surprise").hidden = false;
+  $("surprise").onclick = () => choose(box.children[Math.floor(Math.random() * titles.length)]);
+}
+
+fetch("index.html", { cache: "no-cache" })
+  .then(r => r.ok ? r.text() : "")
+  .then(t => [...t.matchAll(/\{ no: \d+, title: ("(?:[^"\\]|\\.)*")/g)].map(m => JSON.parse(m[1])).sort())
+  .catch(() => [])
+  .then(found => { if (found.length) stock(found); });
+
+const subject = () => $("why").value + ($("film").value ? ": " + $("film").value : "");
+const text = () => $("msg").value.trim() + "\n\n" + $("name").value + " " + $("from").value;
+const say = m => $("out").textContent = m;
+
+$("copy").onclick = () => navigator.clipboard.writeText(subject() + "\n\n" + text())
+  .then(() => say("Copied."), () => say("Could not copy. Select the text and copy it."));
+
+$("send").onclick = async () => {
+  if (!$("msg").value.trim()) return say("Write a message first.");
+  if (!FORM_ENDPOINT) {
+    location.href = "mailto:justin@justerion.com?subject=" + encodeURIComponent(subject()) + "&body=" + encodeURIComponent(text());
+    return say("Opening your email app with the draft. Press send there.");
+  }
+  if (!$("from").value || !$("from").checkValidity()) return say("Add a valid email so Justin can reply.");
+  $("send").disabled = true;
+  say("Sending…");
+  try {
+    const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ subject: subject(), film: $("film").value, name: $("name").value, email: $("from").value, message: $("msg").value }) });
+    if (!r.ok) throw 0;
+    $("msg").value = "";
+    say("Sent. Thanks for writing.");
+  } catch {
+    say("That did not send. Copy the message and email it instead.");
+  }
+  $("send").disabled = false;
+};
+</script>
+</body>
+</html>

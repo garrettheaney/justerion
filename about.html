@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About | The Justerion Collection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--paper:#fff;--grey:#5c5c5c;--rule:#d6d6d6;--red:#da291c;--lcd:#ffb000;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--dot:"DotGothic16","Courier New",monospace;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid #003da5;outline-offset:3px}
+.wrap{max-width:78rem;margin:0 auto;padding:0 1.25rem}
+.vh{position:absolute;width:0;height:0;overflow:hidden}
+.caps,.topbar,.back,dt,.foot,.btn{font-size:.74rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem 2rem;padding:.6rem 0;background:var(--ink);color:#fff;box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
+.board{font:1rem/1.2 var(--dot);letter-spacing:0;text-transform:none;color:var(--lcd)}
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem 0}
+.home{display:flex;align-items:center;gap:1.2rem;text-decoration:none}
+.home svg{width:clamp(4rem,9vw,6.5rem);aspect-ratio:1}
+.home b{display:block;font-size:clamp(2rem,6.5vw,4.4rem);font-weight:800;line-height:.9;text-transform:uppercase;letter-spacing:.035em}
+.home span{display:block;letter-spacing:.55em}
+.rule{height:3px;background:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,22rem) 1fr;gap:3rem;align-items:center;padding:2.5rem 0}
+.card{margin:0;border:1px solid var(--ink)}
+.card button{display:block;width:100%;padding:0;border:0;background:#f1f1f1;cursor:pointer}
+.card svg{display:block;width:100%}
+figcaption{display:flex;justify-content:space-between;gap:1rem;padding:.4rem .7rem;background:var(--ink);color:#fff;font-family:var(--dot)}
+#pendant{transform-origin:200px 285px}
+.swing #pendant{animation:swing 1.4s ease-out}
+@keyframes swing{15%{transform:rotate(16deg)}35%{transform:rotate(-12deg)}55%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
+h1{margin:0 0 1rem;font-size:clamp(2.6rem,7vw,5rem);line-height:.95;letter-spacing:-.025em}
+.lede{margin:0 0 1.2rem;padding-left:1.25rem;border-left:2px solid var(--ink);font:italic 1.4rem/1.35 var(--serif)}
+p{max-width:38rem}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-block:2px solid var(--ink)}
+dl div{display:flex;flex-direction:column-reverse;padding:1rem 0}
+dt{color:var(--grey)}
+dd{margin:0;font:clamp(2rem,6vw,4rem)/1.1 var(--dot)}
+h2{margin:3rem 0 .3rem;font-size:1.8rem;letter-spacing:-.015em}
+.case{margin-top:1.2rem;padding:1rem 1rem 0;background:#1d1611;border:.7rem solid #5b4230}
+#wall{display:flex;flex-wrap:wrap;gap:2px;padding-bottom:1rem}
+#wall i{width:5px;height:26px;background:#f1efe8}
+#wall i.r{background:var(--red)}
+#wall i.lit{background:var(--lcd);transform:translateY(-6px)}
+.pull{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:1rem 0 3rem}
+.btn{padding:.7rem 1rem;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-family:var(--sans);cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--ink);color:#fff}
+output{font:1.1rem var(--dot)}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 0 2.5rem;border-top:1px solid var(--ink)}
+.foot{display:flex;align-items:center;gap:.8rem}
+.foot svg{width:2.4rem;height:2.4rem}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:2rem}.card{max-width:22rem}}
+@media(prefers-reduced-motion:reduce){.swing #pendant{animation:none}}
+</style>
+</head>
+<body>
+<svg class="vh" aria-hidden="true">
+  <symbol id="jmark" viewBox="0 0 100 100"><clipPath id="jclip"><path d="M0 0H100V26L60 47V100H0Z"/></clipPath><g transform="rotate(20 50 50)"><g transform="translate(100 0) scale(-1 1)"><g clip-path="url(#jclip)"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="24"/></g></g></g></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="topbar"><span>Home Video Library</span><span class="board">About the owner</span></div>
+  <div class="mast">
+    <a class="home" href="index.html" title="Back to the shelf">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg>
+      <span><span class="caps">The</span><b>Justerion</b><span class="caps">Collection</span></span>
+    </a>
+    <a class="btn" href="index.html">Back to the shelf</a>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <figure class="card">
+      <button type="button" id="portrait" aria-label="Swing the Justerion necklace">
+        <svg viewBox="0 0 400 440" aria-hidden="true">
+          <g stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M48 440C55 350 110 305 165 295H235C290 305 345 350 352 440Z" fill="#000"/>
+            <path d="M170 235V300Q200 335 230 300V235Z" fill="#fff"/>
+            <ellipse cx="116" cy="178" rx="15" ry="23" fill="#fff"/><ellipse cx="284" cy="178" rx="15" ry="23" fill="#fff"/>
+            <path d="M120 135C120 80 280 80 280 135V180C280 240 235 275 200 275S120 240 120 180Z" fill="#fff"/>
+            <path d="M115 180C90 100 125 55 175 55C195 28 260 38 270 70C308 82 305 135 285 180C282 150 275 130 262 118C220 140 170 135 150 112C140 135 125 140 115 180Z" fill="#000"/>
+            <g fill="none">
+              <path d="M142 153Q161 147 179 154M221 154Q239 147 258 153M147 175Q162 186 177 175M223 175Q238 186 253 175M201 180L195 207Q200 212 207 208M183 237Q200 248 217 237"/>
+            </g>
+          </g>
+          <path d="M170 285Q180 335 200 355Q220 335 230 285" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>
+          <g id="pendant" color="#000">
+            <circle cx="200" cy="378" r="30" fill="#fff"/>
+            <use href="#jmark" x="178" y="356" width="44" height="44"/>
+          </g>
+        </svg>
+      </button>
+      <figcaption><span>Justin Stender</span><span>Spine No. 1</span></figcaption>
+    </figure>
+    <div>
+      <h1>Meet Justin.</h1>
+      <p class="lede">Over 20 years of collecting. Over 1,000 films. Yes, he still wants one more.</p>
+      <p>Justin Stender owns The Justerion Collection: a library of DVDs, Blu-rays and 4Ks, most of them Criterion. He has been building it, one case at a time, for more than two decades.</p>
+      <p>These are films you can hold. Read the spine, open the case, put in the disc. Nothing leaves the shelf because a streaming service lost the rights.</p>
+    </div>
+  </section>
+
+  <dl>
+    <div><dt>Years collecting</dt><dd>20+</dd></div>
+    <div><dt>Films deep</dt><dd>1,000+</dd></div>
+    <div><dt>Formats</dt><dd>3</dd></div>
+  </dl>
+
+  <section>
+    <h2>A thousand spines</h2>
+    <p>One sliver per film. Can’t decide what to watch? Let the shelf decide.</p>
+    <div class="case"><div id="wall" aria-hidden="true"></div></div>
+    <div class="pull">
+      <button type="button" class="btn" id="pick">Pull one for me</button>
+      <output id="out" aria-live="polite">The shelf is waiting.</output>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg><span>The Justerion Collection</span></div>
+  <a class="btn" href="index.html">Browse the shelf</a>
+</footer>
+</div>
+
+<script>
+const wall = document.getElementById("wall");
+for (let i = 0; i < 1000; i++) {
+  const s = document.createElement("i");
+  if (i % 17 === 4 || i % 41 === 9) s.className = "r";
+  wall.appendChild(s);
+}
+let last;
+document.getElementById("pick").onclick = () => {
+  const n = Math.floor(Math.random() * 1000);
+  if (last) last.classList.remove("lit");
+  last = wall.children[n];
+  last.classList.add("lit");
+  document.getElementById("out").textContent = "Pulled: sliver " + (n + 1) + " of 1,000. Now go find it.";
+};
+const p = document.getElementById("portrait");
+p.onclick = () => {
+  p.classList.remove("swing");
+  void p.offsetWidth;
+  p.classList.add("swing");
+};
+</script>
+</body>
+</html>

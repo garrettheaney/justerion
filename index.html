@@ -576,7 +576,7 @@
   let soundOn = true;
   try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
   let actx = null, lastHover = -1;
-  const SOUNDS = { hover: [], click: null, open: null };
+  const SOUNDS = { hover: [] };
   const voices = {};
 
   /* Every sound is rendered once into a buffer. Playing one is plain buffer playback, so nothing is
@@ -604,7 +604,7 @@
 
   /* A soft station-chime tone: a round sine with one faint octave above it, smooth start, smooth fade to silence. */
   function chime(ctx, out, t, f, peak, dur) {
-    [[1, 1, 1], [2, 0.14, 0.5]].forEach(pt => {
+    [[1, 1, 1], [2, 0.22, 0.5]].forEach(pt => {
       const o = ctx.createOscillator();
       o.type = "sine";
       o.frequency.value = f * pt[0];
@@ -620,23 +620,14 @@
     });
   }
 
-  /* Notes of a bright major pentatonic, the scale most station melodies are built on. */
-  const N = { E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5 };
-  const HOVER_NOTES = [N.E5, N.G5, N.A5, N.C6, N.A5, N.G5, N.E5];
+  /* A low, warm run of major-pentatonic notes, the scale most station melodies are built on. */
+  const N = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440 };
+  const HOVER_NOTES = [N.C4, N.D4, N.E4, N.G4, N.A4, N.G4, N.E4];
 
   function prepareSounds() {
     HOVER_NOTES.forEach((f, i) => {
-      renderBuffer(1.6, 0, (ctx, out) => chime(ctx, out, 0, f, 0.1, 0.8)).then(b => { SOUNDS.hover[i] = b; });
+      renderBuffer(1.8, 0, (ctx, out) => chime(ctx, out, 0, f, 0.14, 0.9)).then(b => { SOUNDS.hover[i] = b; });
     });
-    renderBuffer(1.6, 0, (ctx, out) => {
-      chime(ctx, out, 0, N.G5, 0.12, 0.6);
-      chime(ctx, out, 0.16, N.E5, 0.12, 0.7);
-    }).then(b => { SOUNDS.click = b; });
-    renderBuffer(5, 0.2, (ctx, out) => {
-      [N.C5, N.E5, N.G5, N.A5, N.G5, N.E5, N.C5].forEach((f, i) => {
-        chime(ctx, out, 0.1 + i * 0.2, f, 0.1, i === 6 ? 1.6 : 0.9);
-      });
-    }).then(b => { SOUNDS.open = b; });
   }
 
   function ensureAudio() {
@@ -688,27 +679,14 @@
     voices[slot] = { s: s, g: g };
   }
 
-  /* Hover: one soft chime; sweeping along the shelf climbs and falls through the scale. */
+  /* Hover: one soft, low chime; sweeping along the shelf walks up and down the scale. Silent while a case is opening. */
   function sndHover(a) {
-    if (!ensureAudio()) return;
+    if (opening || !ensureAudio()) return;
     const t = actx.currentTime;
     if (t - lastHover < 0.12) return;
     lastHover = t;
     const idx = a && a.parentNode ? Array.prototype.indexOf.call(a.parentNode.children, a) : 2;
-    playBuffer("hover", SOUNDS.hover[idx % HOVER_NOTES.length], 0.8);
-  }
-
-  function sndClick() {
-    if (!ensureAudio()) return;
-    fadeOut("hover", 0.1);
-    playBuffer("click", SOUNDS.click, 0.9);
-  }
-
-  function sndOpen() {
-    if (!ensureAudio()) return;
-    fadeOut("hover", 0.1);
-    fadeOut("click", 0.25);
-    playBuffer("open", SOUNDS.open, 0.9);
+    playBuffer("hover", SOUNDS.hover[idx % HOVER_NOTES.length], 0.85);
   }
 
   function paintSoundBtn() {
@@ -787,7 +765,7 @@
     link.classList.add("taken");
     void ov.offsetWidth;
     ov.classList.add("in");
-    setTimeout(() => { ov.classList.add("open"); sndOpen(); }, 400);
+    setTimeout(() => ov.classList.add("open"), 400);
     setTimeout(() => { location.hash = s; }, 1500);
     setTimeout(() => ov.classList.add("out"), 1600);
     setTimeout(() => { ov.remove(); opening = false; }, 2150);
@@ -981,7 +959,7 @@
   shelfEl.addEventListener("click", e => {
     const a = e.target.closest(".dvd");
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    sndClick();
+    if (actx) fadeOut("hover", 0.15);
     if (reduceMotion.matches) return;
     e.preventDefault();
     if (opening) return;

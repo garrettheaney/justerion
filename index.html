@@ -625,22 +625,6 @@
       soft.type = "lowpass"; soft.frequency.value = 3200;
       soft.connect(actx.destination);
       master.connect(soft);
-      const len = Math.floor(actx.sampleRate * 1.8);
-      const ir = actx.createBuffer(2, len, actx.sampleRate);
-      for (let c = 0; c < 2; c++) {
-        const d = ir.getChannelData(c);
-        let prev = 0;
-        for (let i = 0; i < len; i++) {
-          prev = prev * 0.9 + (Math.random() * 2 - 1) * 0.1;   /* low-passed, so the tail is a soft wash and not hiss */
-          d[i] = prev * Math.pow(1 - i / len, 3) * 3;
-        }
-      }
-      const verb = actx.createConvolver(); verb.buffer = ir;
-      const wet = actx.createGain(); wet.gain.value = 0.3;
-      master.connect(verb); verb.connect(wet); wet.connect(soft);
-      noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
     if (actx.state === "suspended") actx.resume();
     return actx.state === "running";
@@ -649,22 +633,6 @@
   /* Browsers keep audio locked until the visitor does something; the first touch, click or key unlocks it. */
   function unlockAudio() { ensureAudio(); }
   ["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
-
-  function noiseBurst(t, dur, type, f0, f1, q, peak) {
-    const src = actx.createBufferSource();
-    src.buffer = noiseBuf;
-    const f = actx.createBiquadFilter();
-    f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t);
-    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.25);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f); f.connect(g); g.connect(master);
-    src.start(t, Math.random() * 0.5);
-    src.stop(t + dur + 0.03);
-  }
 
   function tone(t, f0, f1, dur, peak, type) {
     const o = actx.createOscillator();
@@ -695,7 +663,6 @@
     if (t - lastHover < 0.09) return;
     lastHover = t;
     note(t, PENTA[Math.floor(Math.random() * PENTA.length)], 0.55, 0.03);
-    noiseBurst(t, 0.24, "lowpass", 350, 800, 0.5, 0.022);
   }
 
   /* Click: a warm, low thump with a calm open fifth. */

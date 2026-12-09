@@ -574,7 +574,7 @@
   const soundBtn = document.getElementById("soundBtn");
   let soundOn = true;
   try { soundOn = localStorage.getItem(SND_KEY) !== "off"; } catch (e) { soundOn = true; }
-  let actx = null, master = null, noiseBuf = null, lastHover = 0;
+  let actx = null, master = null, lastHover = 0;
 
   function ensureAudio() {
     if (!soundOn) return false;
@@ -583,24 +583,25 @@
       if (!AC) return false;
       actx = new AC();
       actx.addEventListener("statechange", () => paintSoundBtn());
+
+      /* Clean signal path: master -> gentle compressor -> low-pass -> speakers, plus a soft filtered echo for warmth. */
       master = actx.createGain();
-      master.gain.value = 0.9;
+      master.gain.value = 0.85;
+      const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 3;
+      comp.attack.value = 0.01; comp.release.value = 0.3;
       const soft = actx.createBiquadFilter();
-      soft.type = "lowpass"; soft.frequency.value = 4500;
-      soft.connect(actx.destination);
-      master.connect(soft);
-      const len = Math.floor(actx.sampleRate * 1.8);
-      const ir = actx.createBuffer(2, len, actx.sampleRate);
-      for (let c = 0; c < 2; c++) {
-        const d = ir.getChannelData(c);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-      }
-      const verb = actx.createConvolver(); verb.buffer = ir;
-      const wet = actx.createGain(); wet.gain.value = 0.4;
-      master.connect(verb); verb.connect(wet); wet.connect(soft);
-      noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      soft.type = "lowpass"; soft.frequency.value = 2800; soft.Q.value = 0.4;
+      comp.connect(soft); soft.connect(actx.destination);
+      master.connect(comp);
+
+      const echo = actx.createDelay(1);
+      echo.delayTime.value = 0.23;
+      const fb = actx.createGain(); fb.gain.value = 0.3;
+      const tone = actx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 1500;
+      const wet = actx.createGain(); wet.gain.value = 0.28;
+      master.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo);
+      tone.connect(wet); wet.connect(comp);
     }
     if (actx.state === "suspended") actx.resume();
     return actx.state === "running";
@@ -616,72 +617,53 @@
   }
   UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 
-  function noiseBurst(t, dur, type, f0, f1, q, peak) {
-    const src = actx.createBufferSource();
-    src.buffer = noiseBuf;
-    const f = actx.createBiquadFilter();
-    f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t);
-    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.25);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f); f.connect(g); g.connect(master);
-    src.start(t, Math.random() * 0.5);
-    src.stop(t + dur + 0.03);
+  /* One soft sine note. Slow attack and a smooth fade to true silence, so there are no clicks or crackle at the edges. */
+  function voice(t, f0, f1, attack, dur, peak, partial) {
+    const parts = partial ? [[1, 1], [2, partial]] : [[1, 1]];
+    parts.forEach(pr => {
+      const o = actx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f0 * pr[0], t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1 * pr[0], t + attack + dur);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak * pr[1], t + attack);
+      g.gain.setTargetAtTime(0, t + attack, dur / 4);
+      g.gain.setValueAtTime(0, t + attack + dur * 1.5);
+      o.connect(g); g.connect(master);
+      o.start(t);
+      o.stop(t + attack + dur * 1.5 + 0.05);
+    });
   }
 
-  function tone(t, f0, f1, dur, peak, type) {
-    const o = actx.createOscillator();
-    o.type = type || "sine";
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master);
-    o.start(t);
-    o.stop(t + dur + 0.03);
-  }
+  const PENTA = [392, 440, 523.25, 587.33, 659.25, 783.99];
 
-  /* A soft, round bell-like note: sine with a faint octave, slow decay. */
-  function note(t, f, dur, peak) {
-    tone(t, f, f, dur, peak, "sine");
-    tone(t, f * 2, f * 2, dur * 0.6, peak * 0.18, "sine");
-  }
-
-  const PENTA = [392, 440, 523.25, 587.33, 659.25];
-
-  /* Hover: one quiet pentatonic note over a breath of air. */
-  function sndHover() {
+  /* Hover: one quiet, round note; sweeping along the shelf walks up the scale. */
+  function sndHover(a) {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
     if (t - lastHover < 0.09) return;
     lastHover = t;
-    note(t, PENTA[Math.floor(Math.random() * PENTA.length)], 0.55, 0.03);
-    noiseBurst(t, 0.24, "lowpass", 350, 800, 0.5, 0.022);
+    const idx = a && a.parentNode ? Array.prototype.indexOf.call(a.parentNode.children, a) : 2;
+    voice(t, PENTA[idx % PENTA.length], PENTA[idx % PENTA.length], 0.04, 0.5, 0.07, 0.15);
   }
 
-  /* Click: a warm, low thump with a calm open fifth. */
+  /* Click: a low, padded thump with one calm note on top. */
   function sndClick() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    tone(t, 118, 70, 0.26, 0.2, "sine");
-    note(t + 0.02, 261.63, 0.9, 0.045);
-    note(t + 0.02, 392, 0.9, 0.035);
+    voice(t, 120, 72, 0.02, 0.3, 0.28, 0);
+    voice(t + 0.02, 261.63, 261.63, 0.05, 0.8, 0.05, 0.15);
   }
 
-  /* Opening: a slow swell of air and a gentle rising arpeggio that settles on a low note. */
+  /* Opening: a gentle rising arpeggio that settles on a low note. */
   function sndOpen() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    noiseBurst(t, 0.8, "lowpass", 250, 1100, 0.6, 0.05);
-    note(t + 0.10, 523.25, 1.0, 0.032);
-    note(t + 0.28, 659.25, 1.0, 0.032);
-    note(t + 0.46, 783.99, 1.1, 0.03);
-    note(t + 0.95, 196, 1.1, 0.045);
+    voice(t + 0.10, 523.25, 523.25, 0.07, 0.9, 0.05, 0.12);
+    voice(t + 0.30, 659.25, 659.25, 0.07, 0.9, 0.05, 0.12);
+    voice(t + 0.50, 783.99, 783.99, 0.07, 1.0, 0.05, 0.12);
+    voice(t + 0.95, 196, 196, 0.06, 1.0, 0.07, 0.15);
   }
 
   function paintSoundBtn() {
@@ -695,8 +677,6 @@
     paintSoundBtn();
     if (soundOn) sndHover();
   });
-  paintSoundBtn();
-  ensureAudio();
   paintSoundBtn();
 
   /* Shelf: one DVD spine per disc. Spine number, logo, title set vertically, year. */
@@ -942,13 +922,13 @@
     const a = e.target.closest(".dvd");
     if (!a) return;
     showCaption(a.dataset.slug);
-    if (!a.contains(e.relatedTarget)) sndHover();
+    if (!a.contains(e.relatedTarget)) sndHover(a);
   });
   shelfEl.addEventListener("focusin", e => {
     const a = e.target.closest(".dvd");
     if (!a) return;
     showCaption(a.dataset.slug);
-    sndHover();
+    sndHover(a);
   });
   shelfEl.addEventListener("mouseleave", idleCaption);
   shelfEl.addEventListener("focusout", idleCaption);

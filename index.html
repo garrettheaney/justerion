@@ -618,10 +618,18 @@
       if (!AC) return false;
       try { actx = new AC({ latencyHint: "playback" }); } catch (e) { actx = new AC(); }
       master = actx.createGain();
-      master.gain.value = 0.55;
-      const mellow = actx.createBiquadFilter();   /* rounds off the top so nothing sounds crisp */
-      mellow.type = "lowpass"; mellow.frequency.value = 2200; mellow.Q.value = 0.4;
+      master.gain.value = 0.6;
+      const mellow = actx.createBiquadFilter();
+      mellow.type = "lowpass"; mellow.frequency.value = 1900; mellow.Q.value = 0.4;
       master.connect(mellow); mellow.connect(actx.destination);
+      /* A soft echo, like a station concourse: a delayed copy of the notes that darkens as it repeats. */
+      const echo = actx.createDelay(1);
+      echo.delayTime.value = 0.3;
+      const fb = actx.createGain(); fb.gain.value = 0.32;
+      const dark = actx.createBiquadFilter(); dark.type = "lowpass"; dark.frequency.value = 1300;
+      const wet = actx.createGain(); wet.gain.value = 0.38;
+      mellow.connect(echo); echo.connect(dark); dark.connect(fb); fb.connect(echo);
+      dark.connect(wet); wet.connect(actx.destination);
     }
     if (actx.state === "suspended") actx.resume();
     return actx.state === "running";
@@ -631,49 +639,55 @@
   function unlockAudio() { ensureAudio(); }
   ["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
 
-  /* One plucked koto-style note: a warm sine with two soft overtones that die away faster than the body,
-     a gentle fall in pitch just after the pluck, and a long smooth decay. Oscillators only, so no noise. */
-  function pluck(t, f, vel) {
-    const tau = 1.6;
-    [[1, 1, tau], [2, 0.2, tau * 0.45], [3, 0.05, tau * 0.2]].forEach(p => {
-      const o = actx.createOscillator();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f * p[0] * 1.012, t);
-      o.frequency.setTargetAtTime(f * p[0], t, 0.05);
-      const g = actx.createGain();
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(vel * p[1], t + 0.012);
-      g.gain.setTargetAtTime(0, t + 0.012, p[2] / 4);
-      o.connect(g); g.connect(master);
-      o.start(t);
-      o.stop(t + p[2] * 2);
-    });
+  /* One station-chime note: a soft FM bell (a sine bent by a second sine one octave up, fading out fast so
+     the note starts glassy and settles into a pure tone) over a quiet low octave for body. Oscillators only. */
+  function chime(t, f, vel) {
+    const tau = 1.5, end = t + tau * 2.2;
+    const car = actx.createOscillator(); car.type = "sine"; car.frequency.value = f;
+    const mod = actx.createOscillator(); mod.type = "sine"; mod.frequency.value = f * 2;
+    const idx = actx.createGain();
+    idx.gain.setValueAtTime(f * 1.1, t);
+    idx.gain.setTargetAtTime(0, t, 0.18);
+    mod.connect(idx); idx.connect(car.frequency);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.02);
+    g.gain.setTargetAtTime(0, t + 0.02, tau / 4);
+    car.connect(g);
+    const sub = actx.createOscillator(); sub.type = "sine"; sub.frequency.value = f / 2;
+    const sg = actx.createGain();
+    sg.gain.setValueAtTime(0, t);
+    sg.gain.linearRampToValueAtTime(vel * 0.3, t + 0.03);
+    sg.gain.setTargetAtTime(0, t + 0.03, tau / 5);
+    sub.connect(sg);
+    g.connect(master); sg.connect(master);
+    [car, mod, sub].forEach(o => { o.start(t); o.stop(end); });
   }
 
-  /* Hirajoshi scale on D: D E F A Bb, the classic sound of the koto. */
-  const SCALE = [293.66, 349.23, 440, 466.16, 587.33, 698.46];
+  /* Hirajoshi scale on D (D E F A Bb), kept in the low register. */
+  const SCALE = [174.61, 220, 233.08, 293.66, 349.23, 440];
 
   function sndHover() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
     if (t - lastHover < 0.15) return;
     lastHover = t;
-    pluck(t, SCALE[Math.floor(Math.random() * SCALE.length)], 0.12);
+    chime(t, SCALE[Math.floor(Math.random() * SCALE.length)], 0.1);
   }
 
-  /* Click: a low open fifth, D and A. */
+  /* Click: a two-tone "pin-pon", A up to D. */
   function sndClick() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    pluck(t, 146.83, 0.22);
-    pluck(t + 0.03, 220, 0.18);
+    chime(t, 220, 0.2);
+    chime(t + 0.16, 293.66, 0.2);
   }
 
-  /* Opening: a slow rising run through the scale, like a hand drawn across the strings. */
+  /* Opening: a slow arrival jingle that climbs and comes to rest on D. */
   function sndOpen() {
     if (!ensureAudio()) return;
     const t = actx.currentTime;
-    [293.66, 349.23, 440, 466.16, 587.33].forEach((f, i) => pluck(t + i * 0.32, f, 0.15));
+    [220, 293.66, 349.23, 440, 293.66].forEach((f, i) => chime(t + i * 0.38, f, 0.15));
   }
 
   function paintSoundBtn() {

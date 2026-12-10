@@ -76,6 +76,24 @@ aside h2{margin:0 0 .4rem}
 .me svg{display:block;width:100%}
 .say{position:absolute;left:75%;top:-.8rem;white-space:nowrap;padding:.4rem .8rem;border:2px solid var(--ink);border-radius:1rem;background:#fff;font:1rem var(--dot);opacity:0;pointer-events:none}
 .me:hover .say,.me:focus-visible .say,.me.on .say{opacity:1}
+/* one column, notepad, orange dot type */
+:root{--lcd:#e8650d}
+main{max-width:42rem;margin:0 auto}
+.by{flex-direction:column;text-align:center}
+.by .lede{margin:.8rem 0 0;padding:0;border:0}
+.by p{margin-inline:auto}
+.grid{display:block}
+.board,.big,output,.say{color:var(--lcd);font-family:var(--dot)}
+aside{margin-top:3rem;border-top:2px solid var(--ink);text-align:center}
+aside section{padding:1.5rem 0;margin:0;border-bottom:1px solid var(--rule)}
+aside p{margin-inline:auto}
+aside .row{justify-content:center}
+.pad{position:relative;margin-top:2rem;padding:2.4rem 1.2rem 1.2rem 3.8rem;border:1px solid var(--ink);box-shadow:6px 6px 0 var(--ink);background:linear-gradient(90deg,transparent 2.8rem,var(--red) 2.8rem calc(2.8rem + 2px),transparent 0) #fff6b8}
+.pad::before{content:"";position:absolute;top:-.8rem;left:1rem;right:1rem;height:1.7rem;background:repeating-linear-gradient(90deg,transparent 0 .8rem,var(--ink) .8rem 1.15rem,transparent 1.15rem 2rem)}
+.pad label{margin:0;font:1rem/2rem var(--dot);color:var(--lcd)}
+.pad input,.pad textarea{display:block;border:0;padding:0;background:transparent;line-height:2rem}
+.pad input{height:2rem;border-bottom:1px solid #9db4d6}
+.pad textarea{min-height:16rem;background:repeating-linear-gradient(transparent 0 calc(2rem - 1px),#9db4d6 calc(2rem - 1px) 2rem);background-attachment:local}
 </style>
 </head>
 <body>
@@ -129,9 +147,11 @@ aside h2{margin:0 0 .4rem}
   <p><output id="picked" aria-live="polite"></output></p>
   <label for="why">What’s this about?</label>
   <select id="why"><option>Let’s discuss it</option><option>I have a recommendation</option><option>Can I borrow it?</option><option>You should upgrade your copy</option><option>Just saying hello</option></select>
+  <div class="pad">
   <label for="name">Your name</label><input id="name" autocomplete="name">
   <label for="from">Your email</label><input id="from" type="email" autocomplete="email">
   <label for="msg">Message</label><textarea id="msg" placeholder="Best scene, worst take, what to watch next"></textarea>
+  </div>
   <div class="row"><button type="button" class="btn" id="send">Send message</button><button type="button" class="btn" id="copy">Copy message</button></div>
   <p><output id="out" aria-live="polite"></output></p>
 </div>

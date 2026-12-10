@@ -128,6 +128,20 @@ aside .row{justify-content:center}
 .pad input,.pad textarea{display:block;border:0;padding:0;background:transparent;line-height:2rem}
 .pad input{height:2rem;border-bottom:1px solid #9db4d6}
 .pad textarea{min-height:16rem;background:repeating-linear-gradient(transparent 0 calc(2rem - 1px),#9db4d6 calc(2rem - 1px) 2rem);background-attachment:local}
+/* desktop: two columns on the wordmark's left edge. Justin, the title and the details on the left, the notepad on the right. */
+@media(min-width:900px){
+main{max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);column-gap:clamp(3rem,6vw,6rem);align-items:start;padding:2.5rem 0 3.5rem}
+.grid{display:contents}
+.by{grid-column:1;grid-row:1;align-items:flex-start;text-align:left;padding:0 0 2rem;gap:1.75rem}
+.by .lede{margin:1rem 0 0}
+.by p,aside p{margin-inline:0}
+.grid>div{grid-column:2;grid-row:1 / span 2}
+aside{grid-column:1;grid-row:2;margin-top:0;text-align:left}
+aside .row{justify-content:flex-start}
+aside section:last-child{border-bottom:0}
+.grid>div>label:first-child{margin-top:0}
+.pad{margin-top:2.4rem}
+}
 </style>
 </head>
 <body>

@@ -16,9 +16,43 @@ a{color:inherit}
 :focus-visible{outline:3px solid #003da5;outline-offset:3px}
 .wrap{max-width:78rem;margin:0 auto;padding:0 1.25rem}
 .vh{position:absolute;width:0;height:0;overflow:hidden}
-.caps,.topbar,.back,dt,.foot,.btn{font-size:.74rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
-.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem 2rem;padding:.6rem 0;background:var(--ink);color:#fff;box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
-.board{font:1rem/1.2 var(--dot);letter-spacing:0;text-transform:none;color:var(--lcd)}
+.caps,.back,dt,.foot,.btn{font-size:.74rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+  /* ---------- site navigation ---------- */
+  .skip { position: absolute; left: 1.25rem; top: 0; z-index: 200; padding: 0.6rem 0.9rem; background: var(--ink); color: #fff; font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transform: translateY(-120%); }
+  .skip:focus { transform: none; }
+
+  .sitenav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 0.75rem 0; border-bottom: 1px solid var(--ink); }
+
+  .menu { display: flex; gap: clamp(1.4rem, 3.4vw, 2.8rem); margin: 0; padding: 0; list-style: none; }
+  .menu a { position: relative; display: block; padding: 0.55rem 0; font-family: var(--sans); font-size: 0.76rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none; }
+  .menu a::after { content: ""; position: absolute; left: 0; right: 0.22em; bottom: 0.2rem; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .28s cubic-bezier(.2,.8,.25,1); }
+  .menu a:hover::after, .menu a:focus-visible::after { transform: scaleX(1); }
+  .menu a[aria-current="page"]::after { background: var(--red); transform: scaleX(1); }
+
+  .board { display: flex; align-items: center; gap: 0.1rem 1.15rem; padding: 0.4rem 0.85rem; background: #000; color: #ffb000; font-family: var(--dot); font-size: 0.95rem; line-height: 1.2; letter-spacing: 0.02em; text-shadow: 0 0 0.5rem rgba(255,176,0,.4); box-shadow: inset 0 0 0 1px #2b2b2b; }
+  .board::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--red); box-shadow: 0 0 0.45rem var(--red); }
+
+  .menu-btn { display: none; align-items: center; gap: 0.6rem; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--sans); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  .menu-btn:hover, .menu-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .menu-btn .bars { width: 1rem; height: 2px; background: currentColor; box-shadow: 0 5px 0 currentColor; margin-bottom: 5px; }
+
+
+.eyebrow{display:flex;align-items:center;gap:.9rem;margin:0;font-size:.68rem;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--grey)}
+.eyebrow::before{content:"";width:1.6rem;height:1px;background:var(--grey)}
+@media(max-width:700px){
+.sitenav{gap:0 1rem}
+.sitenav.ready .menu-btn{display:inline-flex;order:1}
+.sitenav.ready .board{order:2}
+.menu{order:3;flex:0 0 100%;flex-direction:column;gap:0;margin-top:.6rem}
+.sitenav.ready .menu{display:none}
+.sitenav.ready.open .menu{display:flex}
+.menu li{border-top:1px solid var(--rule)}
+.menu a{display:inline-block;padding:.95rem 0;font-size:.82rem}
+.menu a::after{bottom:.55rem}
+}
+#boardTotal:empty{display:none}
+@media(max-width:480px){.board span:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){.menu a::after{transition:none}}
 .mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem 0}
 .home{display:flex;align-items:center;gap:1.2rem;text-decoration:none}
 .home svg{width:clamp(4rem,9vw,6.5rem);aspect-ratio:1}
@@ -83,7 +117,7 @@ main{max-width:42rem;margin:0 auto}
 .by .lede{margin:.8rem 0 0;padding:0;border:0}
 .by p{margin-inline:auto}
 .grid{display:block}
-.board,.big,output,.say{color:var(--lcd);font-family:var(--dot)}
+.big,output,.say{color:var(--lcd);font-family:var(--dot)}
 aside{margin-top:3rem;border-top:2px solid var(--ink);text-align:center}
 aside section{padding:1.5rem 0;margin:0;border-bottom:1px solid var(--rule)}
 aside p{margin-inline:auto}
@@ -101,20 +135,34 @@ aside .row{justify-content:center}
   <symbol id="jmark" viewBox="0 0 100 100"><clipPath id="jclip"><path d="M0 0H100V26L60 47V100H0Z"/></clipPath><g transform="rotate(20 50 50)"><g transform="translate(100 0) scale(-1 1)"><g clip-path="url(#jclip)"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="24"/></g></g></g></symbol>
 </svg>
 
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header>
-  <div class="topbar"><span>Home Video Library</span><span class="board">Contact</span></div>
+  <nav class="sitenav" id="sitenav" aria-label="Main">
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sitemenu"><span class="bars" aria-hidden="true"></span><span id="menuLbl">Menu</span></button>
+      <ul class="menu" id="sitemenu">
+        <li><a href="index.html">Shelf</a></li>
+        <li><a href="reviews.html">Reviews</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+      </ul>
+      <div class="board" role="group" aria-label="Collection summary">
+        <span>Shelf 1</span>
+        <span id="boardTotal"></span>
+        <span id="boardRated">0 rated</span>
+      </div>
+    </nav>
   <div class="mast">
     <a class="home" href="index.html" title="Back to the shelf">
       <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#jmark"/></svg>
       <span><span class="caps">The</span><b>Justerion</b><span class="caps">Collection</span></span>
     </a>
-    <a class="btn" href="index.html">Back to the shelf</a>
+    <p class="eyebrow">Home Video Library</p>
   </div>
   <div class="rule"></div>
 </header>
 
-<main>
+<main id="main">
 <div class="by">
   <button type="button" class="me" id="me" aria-label="Hi, I'm Justin"><svg viewBox="0 0 400 440" aria-hidden="true">
           <g stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -236,6 +284,27 @@ $("send").onclick = async () => {
   }
   $("send").disabled = false;
 };
+</script>
+<script>
+/* Menu: collapses behind a button on small screens. Counter: same readout as the shelf page. */
+(function () {
+  var nav = document.getElementById("sitenav"), btn = document.getElementById("menuBtn"), lbl = document.getElementById("menuLbl");
+  nav.classList.add("ready");
+  function setOpen(o) { nav.classList.toggle("open", o); btn.setAttribute("aria-expanded", String(o)); lbl.textContent = o ? "Close" : "Menu"; }
+  btn.addEventListener("click", function () { setOpen(!nav.classList.contains("open")); });
+  nav.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); btn.focus(); } });
+  window.matchMedia("(min-width: 701px)").addEventListener("change", function (e) { if (e.matches) setOpen(false); });
+
+  try {
+    var r = JSON.parse(localStorage.getItem("the-shelf-ratings-v1") || "{}");
+    var n = Object.keys(r).filter(function (k) { return r[k] > 0; }).length;
+    document.getElementById("boardRated").textContent = n + " rated";
+  } catch (e) {}
+  fetch("index.html").then(function (x) { return x.ok ? x.text() : ""; }).then(function (t) {
+    var c = (t.match(/\{ no: \d+, title:/g) || []).length;
+    if (c) document.getElementById("boardTotal").textContent = c + " discs";
+  }).catch(function () {});
+})();
 </script>
 </body>
 </html>

@@ -108,6 +108,11 @@ h1{margin:0}
 #browse button:hover,#browse button[aria-pressed=true]{background:var(--red);color:#fff;transform:translateY(-.6rem)}
 article{max-width:40rem;padding:1rem 0 3rem}
 article p{white-space:pre-line;font-size:1.1rem}
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:0 0 1rem}
+.find label{font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.find input{flex:1 1 16rem;min-width:0;max-width:34rem;padding:.65rem .75rem;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:inherit}
+.find output{font:1rem var(--dot);color:var(--grey)}
+#browse [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -166,6 +171,11 @@ article p{white-space:pre-line;font-size:1.1rem}
         </svg>
       <span class="say" aria-hidden="true">Hi, I'm Justin</span></button>
   <div><h1>Reviews</h1><p class="lede">By Justin Stender. Pull a spine. Red-edged ones have a review.</p></div>
+</div>
+<div class="find">
+  <label for="q">Find</label>
+  <input id="q" type="search" placeholder="Search the shelf by title" autocomplete="off">
+  <output id="found" aria-live="polite"></output>
 </div>
 <div id="browse" role="group" aria-label="Pick a film"></div>
 <article aria-live="polite"><h2 id="title"></h2><p id="text"></p></article>
@@ -469,6 +479,28 @@ fetch("index.html", { cache: "no-cache" })
   document.addEventListener("focusin", e => {
     const a = e.target.closest && e.target.closest(".menu a, #browse button");
     if (a) sndHover(a);
+  });
+})();
+</script>
+<script>
+/* Search the mini shelf: hides spines that do not match. Enter opens the first match. */
+(function () {
+  var q = document.getElementById("q"), box = document.getElementById("browse"), found = document.getElementById("found");
+  var fold = function (t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+  function filter() {
+    var term = fold(q.value.trim()), n = 0, total = box.children.length;
+    Array.prototype.forEach.call(box.children, function (b) {
+      var hit = !term || fold(b.title).indexOf(term) !== -1;
+      b.hidden = !hit;
+      if (hit) n++;
+    });
+    found.textContent = !term ? "" : n ? n + " of " + total : "No title matches that search.";
+  }
+  q.addEventListener("input", filter);
+  q.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var first = Array.prototype.find.call(box.children, function (b) { return !b.hidden; });
+    if (first) first.click();
   });
 })();
 </script>

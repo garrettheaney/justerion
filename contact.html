@@ -70,6 +70,12 @@ aside h2{margin:0 0 .4rem}
 #browse[hidden],#browse [hidden]{display:none}
 .grid>div{min-width:0}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;padding:2rem 0 1rem}
+.by h1{margin:0}
+.me{position:relative;width:11rem;padding:0;border:1px solid var(--ink);background:#f1f1f1;cursor:pointer}
+.me svg{display:block;width:100%}
+.say{position:absolute;left:75%;top:-.8rem;white-space:nowrap;padding:.4rem .8rem;border:2px solid var(--ink);border-radius:1rem;background:#fff;font:1rem var(--dot);opacity:0;pointer-events:none}
+.me:hover .say,.me:focus-visible .say,.me.on .say{opacity:1}
 </style>
 </head>
 <body>
@@ -91,8 +97,27 @@ aside h2{margin:0 0 .4rem}
 </header>
 
 <main>
-<h1 style="margin-top:2rem">Talk films.</h1>
-<p class="lede">Pick a title, say your piece, send it to Justin.</p>
+<div class="by">
+  <button type="button" class="me" id="me" aria-label="Hi, I'm Justin"><svg viewBox="0 0 400 440" aria-hidden="true">
+          <g stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M48 440C55 350 110 305 165 295H235C290 305 345 350 352 440Z" fill="#000"/>
+            <path d="M170 235V300Q200 335 230 300V235Z" fill="#fff"/>
+            <ellipse cx="116" cy="178" rx="15" ry="23" fill="#fff"/><ellipse cx="284" cy="178" rx="15" ry="23" fill="#fff"/>
+            <path d="M120 135C120 80 280 80 280 135V180C280 240 235 275 200 275S120 240 120 180Z" fill="#fff"/>
+            <path d="M115 180C90 100 125 55 175 55C195 28 260 38 270 70C308 82 305 135 285 180C282 150 275 130 262 118C220 140 170 135 150 112C140 135 125 140 115 180Z" fill="#000"/>
+            <g fill="none">
+              <path d="M142 153Q161 147 179 154M221 154Q239 147 258 153M147 175Q162 186 177 175M223 175Q238 186 253 175M201 180L195 207Q200 212 207 208M183 237Q200 248 217 237"/>
+            </g>
+          </g>
+          <path d="M170 285Q180 335 200 355Q220 335 230 285" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>
+          <g id="pendant" color="#000">
+            <circle cx="200" cy="378" r="30" fill="#fff"/>
+            <use href="#jmark" x="178" y="356" width="44" height="44"/>
+          </g>
+        </svg>
+      <span class="say" aria-hidden="true">Hi, I'm Justin</span></button>
+  <div><h1>Talk films.</h1><p class="lede">Pick a title, say your piece, send it to Justin.</p></div>
+</div>
 <div class="grid">
 <div>
   <label for="film">Which film?</label>
@@ -129,6 +154,8 @@ const FORM_ENDPOINT = ""; // paste your Formspree form URL here to send from the
 const INSTAGRAM = "";     // Instagram username, without the @
 const $ = id => document.getElementById(id);
 if (INSTAGRAM) $("ig").innerHTML = '<a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/' + INSTAGRAM + '/">Follow @' + INSTAGRAM + '</a><a class="btn" target="_blank" rel="noopener" href="https://ig.me/m/' + INSTAGRAM + '">Send a DM</a>';
+
+$("me").onclick = () => $("me").classList.toggle("on");
 
 // The shelf fills itself from the titles in index.html.
 function stock(titles) {

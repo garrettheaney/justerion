@@ -35,6 +35,12 @@ a{color:inherit}
   .menu-btn { display: none; align-items: center; gap: 0.6rem; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--sans); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
   .menu-btn:hover, .menu-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
   .menu-btn .bars { width: 1rem; height: 2px; background: currentColor; box-shadow: 0 5px 0 currentColor; margin-bottom: 5px; }
+  .nav-r { display: flex; align-items: stretch; gap: 0.6rem; }
+  .snd-btn { display: none; align-items: center; justify-content: center; width: 2.4rem; padding: 0; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .snd-btn:hover { background: var(--ink); color: var(--paper); }
+  .snd-btn svg { width: 1.2rem; height: 1.2rem; }
+  .snd-btn[data-on="true"] .mute, .snd-btn[data-on="false"] .waves { display: none; }
+  .sitenav.audio .snd-btn { display: inline-flex; }
 
 
 .eyebrow{display:flex;align-items:center;gap:.9rem;margin:0;font-size:.68rem;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--grey)}
@@ -42,7 +48,7 @@ a{color:inherit}
 @media(max-width:700px){
 .sitenav{gap:0 1rem}
 .sitenav.ready .menu-btn{display:inline-flex;order:1}
-.sitenav.ready .board{order:2}
+.sitenav.ready .nav-r{order:2}
 .menu{order:3;flex:0 0 100%;flex-direction:column;gap:0;margin-top:.6rem}
 .sitenav.ready .menu{display:none}
 .sitenav.ready.open .menu{display:flex}
@@ -51,7 +57,8 @@ a{color:inherit}
 .menu a::after{bottom:.55rem}
 }
 #boardTotal:empty{display:none}
-@media(max-width:480px){.board span:first-child{display:none}}
+@media(max-width:480px){.board span:first-child{display:none}.board{padding:.35rem .6rem;gap:.1rem .8rem;font-size:.85rem}.snd-btn{width:2.2rem}}
+@media(max-width:400px){#boardTotal{display:none}}
 @media(prefers-reduced-motion:reduce){.menu a::after{transition:none}}
 .mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem 0}
 .home{display:flex;align-items:center;gap:1.2rem;text-decoration:none}
@@ -119,10 +126,13 @@ article p{white-space:pre-line;font-size:1.1rem}
         <li><a href="about.html">About</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
-      <div class="board" role="group" aria-label="Collection summary">
+      <div class="nav-r">
+        <button type="button" class="snd-btn" id="soundBtn" data-on="false" aria-label="Turn on sound" title="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="waves" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <div class="board" role="group" aria-label="Collection summary">
         <span>Shelf 1</span>
         <span id="boardTotal"></span>
         <span id="boardRated">0 rated</span>
+      </div>
       </div>
     </nav>
   <div class="mast">
@@ -244,6 +254,222 @@ fetch("index.html", { cache: "no-cache" })
     var c = (t.match(/\{ no: \d+, title:/g) || []).length;
     if (c) document.getElementById("boardTotal").textContent = c + " discs";
   }).catch(function () {});
+})();
+</script>
+<script>
+/* Sound: the same synthesised chimes and bowls as the shelf page. The on/off choice is shared with it. */
+(function () {
+  if (!(window.AudioContext || window.webkitAudioContext) || !(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
+  document.getElementById("sitenav").classList.add("audio");
+  let opening = false;
+
+  /* ---------- sound (synthesised, no audio files) ---------- */
+  const SND_KEY = "the-shelf-sound-v2";
+  const soundBtn = document.getElementById("soundBtn");
+  let soundOn = false;
+  try { soundOn = localStorage.getItem(SND_KEY) === "on"; } catch (e) { soundOn = false; }
+  let actx = null, lastHover = -1;
+  const SOUNDS = { hover: [], bowl: null, welcome: null };
+  let welcomePending = false;
+  const voices = {};
+
+  /* Every sound is rendered once into a buffer. Playing one is plain buffer playback, so nothing is
+     synthesised while the page is busy drawing. Only the opening phrase carries a light echo. */
+  function renderBuffer(seconds, echoAmount, build) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const rate = actx.sampleRate;
+    const off = new OAC(2, Math.ceil(rate * seconds), rate);
+    const dry = off.createGain();
+    const lp = off.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 3000; lp.Q.value = 0.3;
+    lp.connect(off.destination);
+    dry.connect(lp);
+    if (echoAmount > 0) {
+      const echo = off.createDelay(1); echo.delayTime.value = 0.27;
+      const fb = off.createGain(); fb.gain.value = 0.22;
+      const tone = off.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 1500;
+      const wet = off.createGain(); wet.gain.value = echoAmount;
+      dry.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo);
+      tone.connect(wet); wet.connect(lp);
+    }
+    build(off, dry);
+    return off.startRendering();
+  }
+
+  /* A soft station-chime tone: a round sine with one faint octave above it, smooth start, smooth fade to silence. */
+  function chime(ctx, out, t, f, peak, dur) {
+    [[1, 1, 1], [2, 0.22, 0.5]].forEach(pt => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * pt[0];
+      const g = ctx.createGain();
+      const len = dur * pt[2];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak * pt[1], t + 0.04);
+      g.gain.setTargetAtTime(0, t + 0.04, len / 4.5);
+      g.gain.setValueAtTime(0, t + 0.04 + len * 1.4);
+      o.connect(g); g.connect(out);
+      o.start(t);
+      o.stop(t + 0.04 + len * 1.4 + 0.05);
+    });
+  }
+
+  /* A singing-bowl strike: a low fundamental and a slightly detuned twin (the slow shimmer), plus the bowl's
+     inharmonic overtones, which die away faster. Soft attack, long smooth decay, no noise. */
+  function bowl(ctx, out, t, f, peak, dur) {
+    [[1, 1, 1, 0], [1, 0.8, 1, 1.6], [2.74, 0.32, 0.55, 0], [2.74, 0.2, 0.55, 2.1], [5.2, 0.07, 0.3, 0]].forEach(pt => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * pt[0] + pt[3];
+      const g = ctx.createGain();
+      const len = dur * pt[2];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak * pt[1], t + 0.03);
+      g.gain.setTargetAtTime(0, t + 0.03, len / 5);
+      g.gain.setValueAtTime(0, t + 0.03 + len * 1.3);
+      o.connect(g); g.connect(out);
+      o.start(t);
+      o.stop(t + 0.03 + len * 1.3 + 0.05);
+    });
+  }
+
+  /* A low, warm run of major-pentatonic notes, the scale most station melodies are built on. */
+  const N = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440 };
+  const HOVER_NOTES = [N.C4, N.D4, N.E4, N.G4, N.A4, N.G4, N.E4];
+
+  function prepareSounds() {
+    HOVER_NOTES.forEach((f, i) => {
+      renderBuffer(1.8, 0, (ctx, out) => chime(ctx, out, 0, f, 0.14, 0.9)).then(b => { SOUNDS.hover[i] = b; });
+    });
+    /* click anywhere: one low singing-bowl strike (E3) */
+    renderBuffer(8.5, 0.14, (ctx, out) => bowl(ctx, out, 0, 164.81, 0.1, 6)).then(b => { SOUNDS.bowl = b; });
+    /* welcome: three bowls rising through an open fifth and octave (E3, B3, E4) */
+    renderBuffer(9, 0.16, (ctx, out) => {
+      bowl(ctx, out, 0, 164.81, 0.09, 5.5);
+      bowl(ctx, out, 0.5, 246.94, 0.075, 5);
+      bowl(ctx, out, 1.0, 329.63, 0.06, 5);
+    }).then(b => { SOUNDS.welcome = b; tryWelcome(); });
+  }
+
+  function ensureAudio() {
+    if (!soundOn) return false;
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { actx = new AC({ latencyHint: "playback" }); } catch (e) { actx = new AC(); }
+      actx.addEventListener("statechange", () => { paintSoundBtn(); tryWelcome(); });
+      prepareSounds();
+    }
+    if (actx.state === "suspended") actx.resume();
+    return actx.state === "running";
+  }
+
+  /* Browsers keep audio locked until the visitor does something; the first touch, click or key unlocks it. */
+  const UNLOCK_EVENTS = ["pointerdown", "pointerup", "mousedown", "click", "keydown", "touchstart", "touchend"];
+  function unlockAudio() {
+    if (ensureAudio() || (actx && actx.state === "running")) {
+      UNLOCK_EVENTS.forEach(ev => window.removeEventListener(ev, unlockAudio, true));
+    }
+    paintSoundBtn();
+  }
+  UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+
+  /* One voice per slot: starting a new sound in a slot fades the old one out, so sounds never pile up. */
+  function fadeOut(slot, secs) {
+    const v = voices[slot];
+    if (!v) return;
+    const t = actx.currentTime;
+    try {
+      v.g.gain.cancelScheduledValues(t);
+      v.g.gain.setValueAtTime(v.g.gain.value, t);
+      v.g.gain.linearRampToValueAtTime(0, t + secs);
+      v.s.stop(t + secs + 0.02);
+    } catch (e) { /* already finished */ }
+    voices[slot] = null;
+  }
+
+  function playBuffer(slot, buf, gain) {
+    if (!buf) return;
+    fadeOut(slot, 0.12);
+    const s = actx.createBufferSource();
+    s.buffer = buf;
+    const g = actx.createGain();
+    g.gain.value = gain;
+    s.connect(g); g.connect(actx.destination);
+    s.start();
+    voices[slot] = { s: s, g: g };
+  }
+
+  /* Hover: one soft, low chime; sweeping along the shelf walks up and down the scale. Silent while a case is opening. */
+  function sndHover(a) {
+    if (opening || !ensureAudio()) return;
+    const t = actx.currentTime;
+    if (t - lastHover < 0.12) return;
+    lastHover = t;
+    const item = a.closest("li") || a;
+    const idx = item.parentNode ? Array.prototype.indexOf.call(item.parentNode.children, item) : 2;
+    playBuffer("hover", SOUNDS.hover[idx % HOVER_NOTES.length], 0.85);
+  }
+
+  /* Click anywhere (except a spine, which opens a case in silence): a low singing-bowl strike. */
+  let lastBowl = -1;
+  function sndBowl() {
+    if (opening || !ensureAudio()) return;
+    const t = actx.currentTime;
+    if (t - lastBowl < 0.35) return;
+    lastBowl = t;
+    fadeOut("hover", 0.15);
+    playBuffer("bowl", SOUNDS.bowl, 0.95);
+  }
+
+  /* Turning sound on: a welcoming rise of three bowls, played as soon as audio is running and ready. */
+  function tryWelcome() {
+    if (!welcomePending || !soundOn) return;
+    if (!actx || actx.state !== "running" || !SOUNDS.welcome) return;
+    welcomePending = false;
+    fadeOut("hover", 0.1);
+    fadeOut("bowl", 0.2);
+    playBuffer("welcome", SOUNDS.welcome, 0.95);
+  }
+
+  function soundLive() { return soundOn && !!actx && actx.state === "running"; }
+  function paintSoundBtn() {
+    const live = soundLive();
+    soundBtn.dataset.on = String(live);
+    soundBtn.setAttribute("aria-label", live ? "Turn off sound" : "Turn on sound");
+    soundBtn.title = live ? "Sound on" : "Sound off";
+  }
+  soundBtn.addEventListener("click", () => {
+    if (soundLive()) {
+      soundOn = false;
+      welcomePending = false;
+      Object.keys(voices).forEach(k => fadeOut(k, 0.25));
+    } else {
+      soundOn = true;
+      welcomePending = true;
+      ensureAudio();
+      tryWelcome();
+    }
+    try { localStorage.setItem(SND_KEY, soundOn ? "on" : "off"); } catch (e) { /* storage blocked */ }
+    paintSoundBtn();
+  });
+  paintSoundBtn();
+
+  document.addEventListener("click", e => {
+    if (e.target.closest && e.target.closest("#soundBtn, #browse button, input, textarea, select, label")) return;
+    sndBowl();
+  });
+
+
+  /* Hover or focus a menu link or a spine: a soft note that walks up the scale. */
+  document.addEventListener("mouseover", e => {
+    const a = e.target.closest && e.target.closest(".menu a, #browse button");
+    if (a && !a.contains(e.relatedTarget)) sndHover(a);
+  });
+  document.addEventListener("focusin", e => {
+    const a = e.target.closest && e.target.closest(".menu a, #browse button");
+    if (a) sndHover(a);
+  });
 })();
 </script>
 </body>

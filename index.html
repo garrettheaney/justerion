@@ -274,10 +274,24 @@
   /* ---------- masthead ---------- */
   .masthead { --serif: "Newsreader", Georgia, "Times New Roman", serif; padding: 0 0 1.25rem; }
 
-  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 2rem; padding: 0.6rem 0; background: var(--ink); color: #fff; box-shadow: 0 0 0 100vmax var(--ink); clip-path: inset(0 -100vmax); font-family: var(--jost); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; }
-  .topbar .tb-left { display: inline-flex; align-items: center; gap: 0.9rem; color: rgba(255,255,255,.82); }
-  .topbar .tb-left::before { content: ""; width: 1.6rem; height: 1px; background: rgba(255,255,255,.55); }
-  .board { display: flex; flex-wrap: wrap; gap: 0.15rem 1.6rem; color: var(--lcd); font-family: var(--dot); font-size: 1rem; font-weight: 400; letter-spacing: 0.02em; text-transform: none; line-height: 1.2; }
+  /* ---------- site navigation ---------- */
+  .skip { position: absolute; left: 1.25rem; top: 0; z-index: 200; padding: 0.6rem 0.9rem; background: var(--ink); color: #fff; font-family: var(--jost); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transform: translateY(-120%); }
+  .skip:focus { transform: none; }
+
+  .sitenav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 0.75rem 0; border-bottom: 1px solid var(--ink); }
+
+  .menu { display: flex; gap: clamp(1.4rem, 3.4vw, 2.8rem); margin: 0; padding: 0; list-style: none; }
+  .menu a { position: relative; display: block; padding: 0.55rem 0; font-family: var(--jost); font-size: 0.76rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none; }
+  .menu a::after { content: ""; position: absolute; left: 0; right: 0.22em; bottom: 0.2rem; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .28s cubic-bezier(.2,.8,.25,1); }
+  .menu a:hover::after, .menu a:focus-visible::after { transform: scaleX(1); }
+  .menu a[aria-current="page"]::after { background: var(--red); transform: scaleX(1); }
+
+  .board { display: flex; align-items: center; gap: 0.1rem 1.15rem; padding: 0.4rem 0.85rem; background: #000; color: var(--lcd); font-family: var(--dot); font-size: 0.95rem; line-height: 1.2; letter-spacing: 0.02em; text-shadow: 0 0 0.5rem rgba(255,176,0,.4); box-shadow: inset 0 0 0 1px #2b2b2b; }
+  .board::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--red); box-shadow: 0 0 0.45rem var(--red); }
+
+  .menu-btn { display: none; align-items: center; gap: 0.6rem; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  .menu-btn:hover, .menu-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .menu-btn .bars { width: 1rem; height: 2px; background: currentColor; box-shadow: 0 5px 0 currentColor; margin-bottom: 5px; }
 
   .mast { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.75rem 3rem; padding: 2.4rem 0 2rem; }
 
@@ -290,15 +304,33 @@
   .wm-coll::before, .wm-coll::after { content: ""; flex: 1; height: 2px; background: var(--ink); }
   .wm-coll::after { margin-left: -0.3em; }
 
-  .lede { margin: 0; max-width: 21rem; padding-left: 1.25rem; border-left: 2px solid var(--ink); font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.7vw, 1.35rem); font-weight: 400; line-height: 1.35; color: #1d1d1d; }
+  .mast-side { max-width: 21rem; }
+  .eyebrow { display: flex; align-items: center; gap: 0.9rem; margin: 0 0 0.9rem; font-family: var(--jost); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: var(--grey); }
+  .eyebrow::before { content: ""; width: 1.6rem; height: 1px; background: var(--grey); }
+  .lede { margin: 0; max-width: none; padding-left: 1.25rem; border-left: 2px solid var(--ink); font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.7vw, 1.35rem); font-weight: 400; line-height: 1.35; color: #1d1d1d; }
 
   .rule2 { display: grid; gap: 3px; }
   .rule2 i { display: block; height: 3px; background: var(--ink); }
 
   @media (max-width: 700px) {
     .mast { padding: 1.6rem 0 1.5rem; }
-    .lede { max-width: none; }
-    .topbar .tb-left::before { display: none; }
+    .mast-side { max-width: none; }
+
+    .sitenav { gap: 0 1rem; }
+    .sitenav.ready .menu-btn { display: inline-flex; order: 1; }
+    .sitenav.ready .board { order: 2; }
+    .menu { order: 3; flex: 0 0 100%; flex-direction: column; gap: 0; margin-top: 0.6rem; }
+    .sitenav.ready .menu { display: none; }
+    .sitenav.ready.open .menu { display: flex; }
+    .menu li { border-top: 1px solid var(--rule); }
+    .menu a { display: inline-block; padding: 0.95rem 0; font-size: 0.82rem; }
+    .menu a::after { bottom: 0.55rem; }
+  }
+  @media (max-width: 480px) {
+    .board span:first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu a::after { transition: none; }
   }
   .case, .case .lid { will-change: transform; }
   .home-link { display: flex; align-items: center; gap: clamp(1rem, 2.6vw, 1.9rem); color: inherit; text-decoration: none; cursor: pointer; }
@@ -337,16 +369,23 @@
   </symbol>
 </svg>
 
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="masthead">
-    <div class="topbar">
-      <span class="tb-left">Home Video Library</span>
-      <div class="board" aria-label="Collection summary">
+    <nav class="sitenav" id="sitenav" aria-label="Main">
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sitemenu"><span class="bars" aria-hidden="true"></span><span id="menuLbl">Menu</span></button>
+      <ul class="menu" id="sitemenu">
+        <li><a href="index.html" aria-current="page">Shelf</a></li>
+        <li><a href="reviews.html">Reviews</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="board" role="group" aria-label="Collection summary">
         <span>Shelf 1</span>
         <span id="boardTotal">29 discs</span>
         <span id="boardRated">0 rated</span>
       </div>
-    </div>
+    </nav>
     <div class="mast">
       <h1 class="wordmark">
         <a class="home-link" href="#" title="Back to the shelf">
@@ -358,12 +397,15 @@
           </span>
         </a>
       </h1>
-      <p class="lede">One bookshelf of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
+      <div class="mast-side">
+        <p class="eyebrow">Home Video Library</p>
+        <p class="lede">One bookshelf of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
+      </div>
     </div>
     <div class="rule2" aria-hidden="true"><i></i></div>
   </header>
 
-  <main>
+  <main id="main">
     <div id="listView">
     <div class="toolbar">
       <label>Find
@@ -1043,6 +1085,22 @@
 
   render();
   route();
+
+  /* Small screens: the menu collapses behind a button. Without JS the links simply stay visible. */
+  (function () {
+    const nav = document.getElementById("sitenav");
+    const btn = document.getElementById("menuBtn");
+    const lbl = document.getElementById("menuLbl");
+    nav.classList.add("ready");
+    function setOpen(open) {
+      nav.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      lbl.textContent = open ? "Close" : "Menu";
+    }
+    btn.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+    nav.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); btn.focus(); } });
+    window.matchMedia("(min-width: 701px)").addEventListener("change", e => { if (e.matches) setOpen(false); });
+  })();
 </script>
 </body>
 </html>

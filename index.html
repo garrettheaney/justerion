@@ -214,7 +214,6 @@
 
   .dvd { position: relative; flex: none; width: var(--sw); height: var(--sh); display: flex; flex-direction: column; align-items: center; padding: 0.4rem 0 0.45rem; background: #f1efe8; color: var(--ink); text-decoration: none; border-radius: 2px 2px 0 0; box-shadow: inset -3px 0 0 rgba(0,0,0,.12), inset 2px 0 0 rgba(255,255,255,.7), 0 0 0 1px rgba(0,0,0,.55); }
   .dvd .n { font-family: var(--dot); font-size: 0.72rem; line-height: 1.2; padding: 0.12rem 0.3rem; background: var(--ink); color: #fff; letter-spacing: 0.03em; white-space: nowrap; }
-  .dvd .n.flag { background: var(--flag); color: var(--ink); }
   .dvd .n.long { font-size: 0.56rem; padding: 0.14rem 0.18rem; letter-spacing: 0; }
   .dvd .lg { width: 1.35rem; height: 1.35rem; margin-top: 0.45rem; flex: none; }
   .dvd .t { flex: 1 1 0; min-height: 0; margin-top: 0.6rem; overflow: hidden; writing-mode: vertical-rl; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.15; }
@@ -228,7 +227,7 @@
   .dvd.taken { visibility: hidden; }
   @media (hover: hover) { .dvd:hover { z-index: 5; } }
   .dvd:focus-visible, .dvd:hover { background: var(--c); color: #fff; }
-  .dvd:focus-visible .n:not(.flag), .dvd:hover .n:not(.flag) { background: #fff; color: var(--c); }
+  .dvd:focus-visible .n, .dvd:hover .n { background: #fff; color: var(--c); }
   .dvd:focus-visible .yr, .dvd:hover .yr { color: rgba(255,255,255,.85); }
 
   /* ---------- physical shelf layout ---------- */
@@ -416,6 +415,8 @@
   @media (max-width: 560px) { .listmode .dvd.flat .meta2 { flex-basis: 100%; } }
   .bookcase .frame + .topdeck { margin-top: 2.5rem; }
   @media (max-width: 560px) { .topdeck.c2 .books.phys { overflow-x: auto; } }
+  /* detail page: every disc gets a yellow square; the spine number goes inside when we have it, otherwise it stays empty to fill in later */
+  .d-main > .num, .d-main > .num.flag { background: var(--flag); color: var(--ink); min-width: 2.9rem; min-height: 1.95rem; }
 </style>
 </head>
 <body>
@@ -526,7 +527,7 @@
 
 <script>
   /* One record per disc. Add a field here, then show it in spineHtml() (shelf) or detailHtml() (full page).
-     check: true marks a spine number that still needs verifying.
+     check: true marks a spine number that still needs verifying. The number on each shelf spine is d.pos (shelf position, computed below); d.spine is the publisher's own spine number and only shows on the detail page.
      Cover images go in /img, named by the title slug, e.g. img/belle-de-jour.jpg
      (or set cover: "img/other-name.jpg" on a record). */
   const DISCS = [
@@ -1588,10 +1589,10 @@
     o = o || {};
     const s = slug(d.title), r = ratings[s] || 0, L = d.title.length;
     const fs = L <= 12 ? 0.9 : L <= 18 ? 0.8 : L <= 24 ? 0.72 : 0.66;
-    const sp = String(d.spine), yr = String(d.year);
+    const sp = String(d.pos), yr = String(d.year);
     return '<a class="dvd' + (o.flat ? " flat" : "") + '" href="#' + s + '" data-slug="' + s + '" style="--c:' + genreColor(d) + (o.w ? ";--w:" + o.w : "") + (o.h ? ";height:" + o.h + "rem" : "") + '" aria-label="' +
-      esc(d.title) + ", spine " + esc(sp) + ", " + esc(yr) + ", " + esc(d.genre) + (r ? ", rated " + r + " of 5" : "") + '">' +
-      '<span class="n' + (d.check ? " flag" : "") + (sp.length > 5 ? " long" : "") + '">' + esc(sp) + '</span>' +
+      esc(d.title) + ", shelf position " + esc(sp) + ", " + esc(yr) + ", " + esc(d.genre) + (r ? ", rated " + r + " of 5" : "") + '">' +
+      '<span class="n' + (sp.length > 5 ? " long" : "") + '">' + esc(sp) + '</span>' +
       '<svg class="lg" aria-hidden="true"><use href="#jmark"/></svg>' +
       '<span class="t" style="font-size:' + fs + 'rem">' + esc(d.title) + '</span>' +
       (r ? '<span class="pips" aria-hidden="true">' + "<i></i>".repeat(r) + '</span>' : "") +
@@ -1636,7 +1637,7 @@
       '<div class="case">' +
         '<div class="tray"><svg class="tdisc" viewBox="0 0 100 100" style="color:' + c + '"><circle cx="50" cy="50" r="49" fill="#fff"/><use href="#disc"/></svg></div>' +
         '<div class="lid">' +
-          '<div class="face front"><span class="fn">' + esc(d.spine) + '</span>' +
+          '<div class="face front">' + (spineNo(d) ? '<span class="fn">' + esc(spineNo(d)) + '</span>' : "") +
             '<svg class="flogo" aria-hidden="true"><use href="#jmark"/></svg>' +
             '<div class="ft">' + esc(d.title) + '</div><div class="fy">' + esc(d.year) + " \u00b7 " + esc(d.genre) + '</div></div>' +
           '<div class="face inside"><div class="it">' + esc(d.title) + '</div>' +
@@ -1680,7 +1681,7 @@
     return '<a class="back" href="#">\u2190 All discs</a>' +
       '<div class="d-grid no-cover">' +
         '<div class="d-main">' +
-          '<span class="num' + (d.check ? " flag" : "") + '">' + esc(d.spine) + '</span>' +
+          '<span class="num flag">' + esc(spineNo(d)) + '</span>' +
           '<h2 class="d-title">' + esc(d.title) + '</h2>' +
           metaHtml(d) +
           '<p class="d-blurb">' + esc(d.blurb) + '</p>' +
@@ -1754,6 +1755,38 @@
   const FLAT_H = { 132: 6, 133: 2.6, 134: 1.8 };
   const wt = no => WEIGHT[no] || DISCS[no - 1].wt || 1;
 
+  /* Permanent Justerion shelf position: 1 = first disc on top of case 1, then left to right, top to bottom
+     through every shelf of case 1, then the same for case 2. Stacks count top to bottom, boxes left to right. */
+  (function () {
+    const groups = new Map(), order = [];
+    DISCS.forEach(d => { const k = locKey(d); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); });
+    const keys = Array.from(groups.keys()).sort((a, b) => {
+      const A = a.split("|"), B = b.split("|");
+      return ((+A[0] || 99) - (+B[0] || 99)) || (shelfRank(A[1]) - shelfRank(B[1]));
+    });
+    keys.forEach(k => {
+      const items = groups.get(k).slice().sort((a, b) => a.no - b.no);
+      const byNo = new Map(items.map(d => [d.no, d])), seen = new Set();
+      const take = n => { const d = byNo.get(n); if (d && !seen.has(n)) { seen.add(n); order.push(d); } };
+      (SHELF_LAYOUT[k] || []).forEach(it => { if (typeof it === "number") take(it); else (it.stack || it.box || []).forEach(take); });
+      items.forEach(d => take(d.no));
+    });
+    order.forEach((d, i) => { d.pos = i + 1; });
+  })();
+
+  /* The publisher's own spine number, only when we really have one. Placeholders (9001, 9500, "—", "Kino", "EAH", "…35") give "". */
+  const spineNo = d => {
+    const s = String(d.spine).trim(), m = /^([A-Z]{0,2})(\d+)(?:–\d+)?$/.exec(s);
+    return m && !(m[1] === "" && +m[2] >= 9000) ? s : "";
+  };
+  /* Publisher/vendor (used for search). */
+  const pubOf = d => {
+    const sp = String(d.spine);
+    if (d.pub !== undefined) return d.pub;
+    if (sp === "—") return "";
+    return /^K(ino|\d)/.test(sp) ? "Kino Lorber" : /^AV/.test(sp) ? "Arrow" : /^SF/.test(sp) ? "Shout Factory" : sp === "EAH" ? "Criterion Essential Art House" : /^E\d/.test(sp) ? "Criterion Eclipse" : "Criterion Collection";
+  };
+
   function layoutRow(items, have, label, open) {
     let html = "";
     items.forEach(it => {
@@ -1796,7 +1829,7 @@
     const q = qEl.value.trim().toLowerCase();
     const list = sortList(DISCS.filter(d => {
       if (!q) return true;
-      const hay = (d.title + " " + d.spine + " " + d.year + " " + (d.genre || "") + " " + locLabel(d) + " " + (d.mpaa || "") + " " + (d.blurb || "") + " " + (d.long || "") + " " + d.credits.map(c => c[1]).join(" ")).toLowerCase();
+      const hay = (d.title + " " + spineNo(d) + " " + pubOf(d) + " " + d.year + " " + (d.genre || "") + " " + locLabel(d) + " " + (d.mpaa || "") + " " + (d.blurb || "") + " " + (d.long || "") + " " + d.credits.map(c => c[1]).join(" ")).toLowerCase();
       return hay.includes(q);
     }));
 
@@ -1953,7 +1986,7 @@
     const back = document.createElement("div");
     back.className = "boxsheet-back";
     back.innerHTML = '<div class="boxsheet" role="dialog" aria-label="Essential Art House box"><header><span>Essential Art House · ' + esc((cap ? cap.textContent : "").replace(" · tap", "")) + '</span><button type="button">Close</button></header>' +
-      ds.map(d => '<a href="#' + slug(d.title) + '" data-slug="' + slug(d.title) + '"><span class="sn">' + esc(d.spine) + '</span><span class="st">' + esc(d.title) + '</span><span class="sy">' + esc(d.year) + '</span></a>').join("") + '</div>';
+      ds.map(d => '<a href="#' + slug(d.title) + '" data-slug="' + slug(d.title) + '"><span class="sn">' + esc(d.pos) + '</span><span class="st">' + esc(d.title) + '</span><span class="sy">' + esc(d.year) + '</span></a>').join("") + '</div>';
     back.addEventListener("click", e => {
       if (e.target === back || e.target.closest("button")) { closeBoxSheet(); return; }
       const a = e.target.closest("a[data-slug]");

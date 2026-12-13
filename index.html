@@ -414,6 +414,8 @@
   .listmode .dvd.flat .meta2 { flex: 0 1 auto; font-size: 0.8rem; opacity: .75; }
   .listmode .dvd.flat .yr { font-size: 0.85rem; }
   @media (max-width: 560px) { .listmode .dvd.flat .meta2 { flex-basis: 100%; } }
+  .bookcase .frame + .topdeck { margin-top: 2.5rem; }
+  @media (max-width: 560px) { .topdeck.c2 .books.phys { overflow-x: auto; } }
 </style>
 </head>
 <body>
@@ -477,7 +479,7 @@
       </h1>
       <div class="mast-side">
         <p class="eyebrow">Home Video Library</p>
-        <p class="lede">One bookshelf of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
+        <p class="lede">Two bookshelves of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
       </div>
     </div>
     <div class="rule2" aria-hidden="true"><i></i></div>
@@ -1047,6 +1049,124 @@
     170: ["War drama", "Not Rated", "French officers in a German prison camp plan an escape, and class matters more than nationality. One of the great humane war films."],
     171: ["Fantasy romance", "Not Rated", "The Essential Art House copy of Cocteau's fairy tale, with living candelabra and a castle made of smoke and mirrors."]
   };
+  /* Case 2 */
+  DISCS.push(...[{"wt": 2.2, "pub": "Arrow Academy", "no": 172, "title": "Ludwig", "spine": "Arrow", "sort": 9500, "year": "1973", "y": 1973, "check": false, "credits": [["Director", "Luchino Visconti"], ["Cast", "Helmut Berger, Romy Schneider"]], "genre": "Historical drama", "mpaa": "Not Rated"},
+  {"pub": "", "no": 173, "title": "L'Innocente", "spine": "—", "sort": 9500, "year": "1976", "y": 1976, "check": true, "credits": [["Director", "Luchino Visconti"], ["Cast", "Giancarlo Giannini, Laura Antonelli"]], "genre": "Romantic drama", "mpaa": "R"},
+  {"no": 174, "title": "Death in Venice", "spine": "962", "sort": 962, "year": "1971", "y": 1971, "check": true, "credits": [["Director", "Luchino Visconti"], ["Cast", "Dirk Bogarde"]], "genre": "Drama", "mpaa": "PG"},
+  {"no": 175, "title": "The Damned", "spine": "1101", "sort": 1101, "year": "1969", "y": 1969, "check": true, "credits": [["Director", "Luchino Visconti"], ["Cast", "Dirk Bogarde, Ingrid Thulin"]], "genre": "Historical drama", "mpaa": "R"},
+  {"no": 176, "title": "The Leopard", "spine": "235", "sort": 235, "year": "1963", "y": 1963, "check": true, "credits": [["Director", "Luchino Visconti"], ["Cast", "Burt Lancaster, Alain Delon"]], "genre": "Historical drama", "mpaa": "Not Rated"},
+  {"no": 177, "title": "Senso", "spine": "556", "sort": 556, "year": "1954", "y": 1954, "check": true, "credits": [["Director", "Luchino Visconti"], ["Cast", "Alida Valli, Farley Granger"]], "genre": "Romantic drama", "mpaa": "Not Rated"},
+  {"no": 178, "title": "Peeping Tom", "spine": "58", "sort": 58, "year": "1960", "y": 1960, "check": true, "credits": [["Director", "Michael Powell"], ["Cast", "Carl Boehm, Moira Shearer"]], "genre": "Psychological thriller", "mpaa": "Not Rated"},
+  {"no": 179, "title": "The Tales of Hoffmann (Criterion)", "spine": "317", "sort": 317, "year": "1951", "y": 1951, "check": true, "credits": [["Director", "Michael Powell, Emeric Pressburger"], ["Cast", "Moira Shearer, Robert Helpmann"]], "genre": "Fantasy drama", "mpaa": "Not Rated"},
+  {"no": 180, "title": "The Red Shoes", "spine": "44", "sort": 44, "year": "1948", "y": 1948, "check": true, "credits": [["Director", "Michael Powell, Emeric Pressburger"], ["Cast", "Moira Shearer, Anton Walbrook"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 181, "title": "Black Narcissus", "spine": "93", "sort": 93, "year": "1947", "y": 1947, "check": true, "credits": [["Director", "Michael Powell, Emeric Pressburger"], ["Cast", "Deborah Kerr"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 182, "title": "A Matter of Life and Death", "spine": "939", "sort": 939, "year": "1946", "y": 1946, "check": true, "credits": [["Director", "Michael Powell, Emeric Pressburger"], ["Cast", "David Niven, Kim Hunter"]], "genre": "Fantasy drama", "mpaa": "Not Rated"},
+  {"no": 183, "title": "The Life and Death of Colonel Blimp (Criterion)", "spine": "173", "sort": 173, "year": "1943", "y": 1943, "check": true, "credits": [["Director", "Michael Powell, Emeric Pressburger"], ["Cast", "Roger Livesey, Deborah Kerr"]], "genre": "War drama", "mpaa": "Not Rated"},
+  {"no": 184, "title": "Eyes Wide Shut", "spine": "—", "sort": 9500, "year": "1999", "y": 1999, "check": true, "credits": [["Director", "Stanley Kubrick"], ["Cast", "Tom Cruise, Nicole Kidman"]], "genre": "Psychological drama", "mpaa": "R"},
+  {"no": 185, "title": "Barry Lyndon", "spine": "897", "sort": 897, "year": "1975", "y": 1975, "check": true, "credits": [["Director", "Stanley Kubrick"], ["Cast", "Ryan O'Neal, Marisa Berenson"]], "genre": "Historical drama", "mpaa": "PG"},
+  {"no": 186, "title": "Dr. Strangelove", "spine": "821", "sort": 821, "year": "1964", "y": 1964, "check": true, "credits": [["Director", "Stanley Kubrick"], ["Cast", "Peter Sellers, George C. Scott"]], "genre": "Satire", "mpaa": "PG"},
+  {"no": 187, "title": "Paths of Glory", "spine": "538", "sort": 538, "year": "1957", "y": 1957, "check": true, "credits": [["Director", "Stanley Kubrick"], ["Cast", "Kirk Douglas"]], "genre": "War drama", "mpaa": "Not Rated"},
+  {"no": 188, "title": "The Killing", "spine": "575", "sort": 575, "year": "1956", "y": 1956, "check": true, "credits": [["Director", "Stanley Kubrick"], ["Cast", "Sterling Hayden"]], "genre": "Film noir", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 189, "title": "Picnic at Hanging Rock", "spine": "29", "sort": 29, "year": "1975", "y": 1975, "check": true, "credits": [["Director", "Peter Weir"], ["Cast", "Rachel Roberts"]], "genre": "Drama", "mpaa": "PG"},
+  {"no": 190, "title": "Sansho the Bailiff", "spine": "386", "sort": 386, "year": "1954", "y": 1954, "check": true, "credits": [["Director", "Kenji Mizoguchi"], ["Cast", "Kinuyo Tanaka"]], "genre": "Historical drama", "mpaa": "Not Rated"},
+  {"no": 191, "title": "Ugetsu", "spine": "309", "sort": 309, "year": "1953", "y": 1953, "check": true, "credits": [["Director", "Kenji Mizoguchi"], ["Cast", "Machiko Kyō, Masayuki Mori"]], "genre": "Fantasy drama", "mpaa": "Not Rated"},
+  {"no": 192, "title": "A Story from Chikamatsu", "spine": "988", "sort": 988, "year": "1954", "y": 1954, "check": true, "credits": [["Director", "Kenji Mizoguchi"], ["Cast", "Kazuo Hasegawa, Kyōko Kagawa"]], "genre": "Historical drama", "mpaa": "Not Rated"},
+  {"no": 193, "title": "The Life of Oharu", "spine": "664", "sort": 664, "year": "1952", "y": 1952, "check": true, "credits": [["Director", "Kenji Mizoguchi"], ["Cast", "Kinuyo Tanaka, Toshirō Mifune"]], "genre": "Historical drama", "mpaa": "Not Rated"},
+  {"no": 194, "title": "The Story of the Last Chrysanthemum", "spine": "832", "sort": 832, "year": "1939", "y": 1939, "check": true, "credits": [["Director", "Kenji Mizoguchi"], ["Cast", "Shōtarō Hanayagi"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 195, "title": "An Autumn Afternoon", "spine": "446", "sort": 446, "year": "1962", "y": 1962, "check": true, "credits": [["Director", "Yasujirō Ozu"], ["Cast", "Chishū Ryū, Shima Iwashita"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 196, "title": "Good Morning", "spine": "84", "sort": 84, "year": "1959", "y": 1959, "check": true, "credits": [["Director", "Yasujirō Ozu"], ["Cast", "Keiji Sada"]], "genre": "Comedy", "mpaa": "Not Rated"},
+  {"no": 197, "title": "Tokyo Story", "spine": "217", "sort": 217, "year": "1953", "y": 1953, "check": true, "credits": [["Director", "Yasujirō Ozu"], ["Cast", "Chishū Ryū, Setsuko Hara"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 198, "title": "The Flavor of Green Tea over Rice", "spine": "989", "sort": 989, "year": "1952", "y": 1952, "check": true, "credits": [["Director", "Yasujirō Ozu"], ["Cast", "Shin Saburi, Michiyo Kogure"]], "genre": "Comedy drama", "mpaa": "Not Rated"},
+  {"no": 199, "title": "Late Spring", "spine": "331", "sort": 331, "year": "1949", "y": 1949, "check": true, "credits": [["Director", "Yasujirō Ozu"], ["Cast", "Setsuko Hara, Chishū Ryū"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 200, "title": "Akira Kurosawa's Dreams", "spine": "842", "sort": 842, "year": "1990", "y": 1990, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Akira Terao"]], "genre": "Fantasy drama", "mpaa": "PG"},
+  {"no": 201, "title": "Kagemusha", "spine": "267", "sort": 267, "year": "1980", "y": 1980, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Tatsuya Nakadai"]], "genre": "Historical drama", "mpaa": "PG"},
+  {"no": 202, "title": "High and Low", "spine": "24", "sort": 24, "year": "1963", "y": 1963, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Toshirō Mifune, Tatsuya Nakadai"]], "genre": "Crime drama", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 203, "title": "Yojimbo / Sanjuro", "spine": "52–53", "sort": 52, "year": "1961", "y": 1961, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Toshirō Mifune"]], "genre": "Samurai action", "mpaa": "Not Rated"},
+  {"no": 204, "title": "The Hidden Fortress (Criterion)", "spine": "116", "sort": 116, "year": "1958", "y": 1958, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Toshirō Mifune, Misa Uehara"]], "genre": "Samurai action", "mpaa": "Not Rated"},
+  {"no": 205, "title": "Throne of Blood (Criterion)", "spine": "190", "sort": 190, "year": "1957", "y": 1957, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Toshirō Mifune, Isuzu Yamada"]], "genre": "Samurai drama", "mpaa": "Not Rated"},
+  {"no": 206, "title": "Seven Samurai", "spine": "2", "sort": 2, "year": "1954", "y": 1954, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Toshirō Mifune, Takashi Shimura"]], "genre": "Samurai action", "mpaa": "Not Rated"},
+  {"no": 207, "title": "Ikiru (Criterion)", "spine": "221", "sort": 221, "year": "1952", "y": 1952, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Takashi Shimura"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 208, "title": "Rashomon (Criterion)", "spine": "138", "sort": 138, "year": "1950", "y": 1950, "check": true, "credits": [["Director", "Akira Kurosawa"], ["Cast", "Toshirō Mifune, Machiko Kyō"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 209, "title": "Until the End of the World", "spine": "1007", "sort": 1007, "year": "1991", "y": 1991, "check": true, "credits": [["Director", "Wim Wenders"], ["Cast", "William Hurt, Solveig Dommartin"]], "genre": "Science fiction", "mpaa": "R"},
+  {"no": 210, "title": "Wings of Desire", "spine": "490", "sort": 490, "year": "1987", "y": 1987, "check": true, "credits": [["Director", "Wim Wenders"], ["Cast", "Bruno Ganz"]], "genre": "Fantasy drama", "mpaa": "PG"},
+  {"no": 211, "title": "Paris, Texas", "spine": "501", "sort": 501, "year": "1984", "y": 1984, "check": true, "credits": [["Director", "Wim Wenders"], ["Cast", "Harry Dean Stanton, Nastassja Kinski"]], "genre": "Drama", "mpaa": "R"},
+  {"no": 212, "title": "The American Friend", "spine": "793", "sort": 793, "year": "1977", "y": 1977, "check": true, "credits": [["Director", "Wim Wenders"], ["Cast", "Dennis Hopper, Bruno Ganz"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 213, "title": "Wim Wenders: The Road Trilogy", "spine": "813", "sort": 813, "year": "1974", "y": 1974, "check": true, "credits": [["Director", "Wim Wenders"], ["Cast", "Rüdiger Vogler"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 214, "title": "The BRD Trilogy", "spine": "203", "sort": 203, "year": "1979", "y": 1979, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Hanna Schygulla, Barbara Sukowa"]], "genre": "Drama", "mpaa": "R"},
+  {"wt": 2.2, "no": 215, "title": "Berlin Alexanderplatz", "spine": "411", "sort": 411, "year": "1980", "y": 1980, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Günter Lamprecht"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 216, "title": "Querelle", "spine": "—", "sort": 9500, "year": "1982", "y": 1982, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Brad Davis, Jeanne Moreau"]], "genre": "Drama", "mpaa": "R"},
+  {"no": 217, "title": "Fox and His Friends", "spine": "851", "sort": 851, "year": "1975", "y": 1975, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Rainer Werner Fassbinder"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 218, "title": "Ali: Fear Eats the Soul", "spine": "198", "sort": 198, "year": "1974", "y": 1974, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Brigitte Mira"]], "genre": "Melodrama", "mpaa": "Not Rated"},
+  {"no": 219, "title": "World on a Wire", "spine": "598", "sort": 598, "year": "1973", "y": 1973, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Klaus Löwitsch"]], "genre": "Science fiction", "mpaa": "Not Rated"},
+  {"no": 220, "title": "Eight Hours Don't Make a Day", "spine": "945", "sort": 945, "year": "1972", "y": 1972, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Gottfried John, Hanna Schygulla"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 221, "title": "The Bitter Tears of Petra von Kant", "spine": "740", "sort": 740, "year": "1972", "y": 1972, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Margit Carstensen"]], "genre": "Melodrama", "mpaa": "Not Rated"},
+  {"no": 222, "title": "The Merchant of Four Seasons", "spine": "—", "sort": 9500, "year": "1971", "y": 1971, "check": true, "credits": [["Director", "Rainer Werner Fassbinder"], ["Cast", "Hans Hirschmüller"]], "genre": "Melodrama", "mpaa": "Not Rated"},
+  {"no": 223, "title": "The Tin Drum", "spine": "234", "sort": 234, "year": "1979", "y": 1979, "check": true, "credits": [["Director", "Volker Schlöndorff"], ["Cast", "David Bennent"]], "genre": "War drama", "mpaa": "R"},
+  {"no": 224, "title": "The Lost Honor of Katharina Blum", "spine": "177", "sort": 177, "year": "1975", "y": 1975, "check": true, "credits": [["Director", "Volker Schlöndorff, Margarethe von Trotta"], ["Cast", "Angela Winkler"]], "genre": "Thriller", "mpaa": "R"},
+  {"no": 225, "title": "Baal", "spine": "—", "sort": 9500, "year": "1970", "y": 1970, "check": true, "credits": [["Director", "Volker Schlöndorff"], ["Cast", "Rainer Werner Fassbinder"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 226, "title": "M", "spine": "30", "sort": 30, "year": "1931", "y": 1931, "check": true, "credits": [["Director", "Fritz Lang"], ["Cast", "Peter Lorre"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 227, "title": "Westfront 1918", "spine": "907", "sort": 907, "year": "1930", "y": 1930, "check": true, "credits": [["Director", "G. W. Pabst"], ["Cast", "Gustav Diessl"]], "genre": "War drama", "mpaa": "Not Rated"},
+  {"no": 228, "title": "Blow-Up", "spine": "865", "sort": 865, "year": "1966", "y": 1966, "check": true, "credits": [["Director", "Michelangelo Antonioni"], ["Cast", "David Hemmings, Vanessa Redgrave"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 229, "title": "L'Eclisse", "spine": "278", "sort": 278, "year": "1962", "y": 1962, "check": true, "credits": [["Director", "Michelangelo Antonioni"], ["Cast", "Monica Vitti, Alain Delon"]], "genre": "Romantic drama", "mpaa": "Not Rated"},
+  {"no": 230, "title": "La Notte", "spine": "678", "sort": 678, "year": "1961", "y": 1961, "check": true, "credits": [["Director", "Michelangelo Antonioni"], ["Cast", "Marcello Mastroianni, Jeanne Moreau"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 231, "title": "L'Avventura", "spine": "98", "sort": 98, "year": "1960", "y": 1960, "check": true, "credits": [["Director", "Michelangelo Antonioni"], ["Cast", "Monica Vitti"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 232, "title": "Teorema", "spine": "1013", "sort": 1013, "year": "1968", "y": 1968, "check": true, "credits": [["Director", "Pier Paolo Pasolini"], ["Cast", "Terence Stamp"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 233, "title": "Trilogy of Life", "spine": "631", "sort": 631, "year": "1971", "y": 1971, "check": true, "credits": [["Director", "Pier Paolo Pasolini"], ["Cast", "Ninetto Davoli"]], "genre": "Comedy drama", "mpaa": "NC-17"},
+  {"no": 234, "title": "Salò, or the 120 Days of Sodom", "spine": "17", "sort": 17, "year": "1975", "y": 1975, "check": true, "credits": [["Director", "Pier Paolo Pasolini"], ["Cast", "Paolo Bonacelli"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 235, "title": "Amarcord", "spine": "4", "sort": 4, "year": "1973", "y": 1973, "check": true, "credits": [["Director", "Federico Fellini"], ["Cast", "Magali Noël"]], "genre": "Comedy drama", "mpaa": "R"},
+  {"no": 236, "title": "Roma", "spine": "848", "sort": 848, "year": "1972", "y": 1972, "check": true, "credits": [["Director", "Federico Fellini"], ["Cast", "Peter Gonzales"]], "genre": "Comedy drama", "mpaa": "R"},
+  {"no": 237, "title": "Fellini Satyricon", "spine": "747", "sort": 747, "year": "1969", "y": 1969, "check": true, "credits": [["Director", "Federico Fellini"], ["Cast", "Martin Potter"]], "genre": "Fantasy drama", "mpaa": "R"},
+  {"no": 238, "title": "8½ (Criterion)", "spine": "140", "sort": 140, "year": "1963", "y": 1963, "check": true, "credits": [["Director", "Federico Fellini"], ["Cast", "Marcello Mastroianni"]], "genre": "Fantasy drama", "mpaa": "Not Rated"},
+  {"no": 239, "title": "La Dolce Vita", "spine": "733", "sort": 733, "year": "1960", "y": 1960, "check": true, "credits": [["Director", "Federico Fellini"], ["Cast", "Marcello Mastroianni, Anita Ekberg"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 240, "title": "3 Films by Roberto Rossellini Starring Ingrid Bergman", "spine": "672", "sort": 672, "year": "1950", "y": 1950, "check": true, "credits": [["Director", "Roberto Rossellini"], ["Cast", "Ingrid Bergman"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"wt": 2.2, "no": 241, "title": "Roberto Rossellini's War Trilogy", "spine": "500", "sort": 500, "year": "1945", "y": 1945, "check": true, "credits": [["Director", "Roberto Rossellini"], ["Cast", "Anna Magnani"]], "genre": "War drama", "mpaa": "Not Rated"},
+  {"no": 242, "title": "The Last Emperor", "spine": "422", "sort": 422, "year": "1987", "y": 1987, "check": true, "credits": [["Director", "Bernardo Bertolucci"], ["Cast", "John Lone, Joan Chen"]], "genre": "Historical drama", "mpaa": "PG"},
+  {"no": 243, "title": "The Night Porter", "spine": "59", "sort": 59, "year": "1974", "y": 1974, "check": true, "credits": [["Director", "Liliana Cavani"], ["Cast", "Dirk Bogarde, Charlotte Rampling"]], "genre": "Drama", "mpaa": "R"},
+  {"no": 244, "title": "Umberto D.", "spine": "201", "sort": 201, "year": "1952", "y": 1952, "check": true, "credits": [["Director", "Vittorio De Sica"], ["Cast", "Carlo Battisti"]], "genre": "Drama", "mpaa": "Not Rated"},
+  {"no": 245, "title": "My Life as a Dog", "spine": "178", "sort": 178, "year": "1985", "y": 1985, "check": true, "credits": [["Director", "Lasse Hallström"], ["Cast", "Anton Glanzelius"]], "genre": "Comedy drama", "mpaa": "Not Rated"},
+  {"no": 246, "title": "A History of Violence", "spine": "—", "sort": 9500, "year": "2005", "y": 2005, "check": true, "credits": [["Director", "David Cronenberg"], ["Cast", "Viggo Mortensen, Maria Bello"]], "genre": "Thriller", "mpaa": "R"},
+  {"no": 247, "title": "Crash", "spine": "1059", "sort": 1059, "year": "1996", "y": 1996, "check": true, "credits": [["Director", "David Cronenberg"], ["Cast", "James Spader, Holly Hunter"]], "genre": "Psychological drama", "mpaa": "NC-17"},
+  {"no": 248, "title": "Naked Lunch", "spine": "220", "sort": 220, "year": "1991", "y": 1991, "check": true, "credits": [["Director", "David Cronenberg"], ["Cast", "Peter Weller"]], "genre": "Fantasy drama", "mpaa": "R"},
+  {"no": 249, "title": "Videodrome", "spine": "248", "sort": 248, "year": "1983", "y": 1983, "check": true, "credits": [["Director", "David Cronenberg"], ["Cast", "James Woods, Debbie Harry"]], "genre": "Horror", "mpaa": "R"},
+  {"no": 250, "title": "Scanners", "spine": "712", "sort": 712, "year": "1981", "y": 1981, "check": true, "credits": [["Director", "David Cronenberg"], ["Cast", "Michael Ironside"]], "genre": "Horror", "mpaa": "R"},
+  {"no": 251, "title": "The Brood", "spine": "777", "sort": 777, "year": "1979", "y": 1979, "check": true, "credits": [["Director", "David Cronenberg"], ["Cast", "Samantha Eggar, Oliver Reed"]], "genre": "Horror", "mpaa": "R"},
+  {"no": 252, "title": "Inland Empire", "spine": "1175", "sort": 1175, "year": "2006", "y": 2006, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Laura Dern"]], "genre": "Psychological thriller", "mpaa": "R"},
+  {"no": 253, "title": "Mulholland Dr.", "spine": "779", "sort": 779, "year": "2001", "y": 2001, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Naomi Watts, Laura Harring"]], "genre": "Psychological thriller", "mpaa": "R"},
+  {"no": 254, "title": "Lost Highway", "spine": "1152", "sort": 1152, "year": "1997", "y": 1997, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Bill Pullman, Patricia Arquette"]], "genre": "Psychological thriller", "mpaa": "R"},
+  {"no": 255, "title": "Twin Peaks: Fire Walk with Me", "spine": "898", "sort": 898, "year": "1992", "y": 1992, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Sheryl Lee"]], "genre": "Psychological thriller", "mpaa": "R"},
+  {"no": 256, "title": "Wild at Heart", "spine": "—", "sort": 9500, "year": "1990", "y": 1990, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Nicolas Cage, Laura Dern"]], "genre": "Crime drama", "mpaa": "R"},
+  {"no": 257, "title": "Blue Velvet", "spine": "977", "sort": 977, "year": "1986", "y": 1986, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Kyle MacLachlan, Isabella Rossellini"]], "genre": "Psychological thriller", "mpaa": "R"},
+  {"no": 258, "title": "The Elephant Man", "spine": "1051", "sort": 1051, "year": "1980", "y": 1980, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "John Hurt, Anthony Hopkins"]], "genre": "Historical drama", "mpaa": "PG"},
+  {"no": 259, "title": "Eraserhead", "spine": "725", "sort": 725, "year": "1977", "y": 1977, "check": true, "credits": [["Director", "David Lynch"], ["Cast", "Jack Nance"]], "genre": "Horror", "mpaa": "Not Rated"},
+  {"no": 260, "title": "Notorious", "spine": "137", "sort": 137, "year": "1946", "y": 1946, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Cary Grant, Ingrid Bergman"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 261, "title": "Rebecca", "spine": "135", "sort": 135, "year": "1940", "y": 1940, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Joan Fontaine, Laurence Olivier"]], "genre": "Psychological thriller", "mpaa": "Not Rated"},
+  {"no": 262, "title": "Foreign Correspondent", "spine": "696", "sort": 696, "year": "1940", "y": 1940, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Joel McCrea"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 263, "title": "The Lady Vanishes", "spine": "3", "sort": 3, "year": "1938", "y": 1938, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Margaret Lockwood"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 264, "title": "The 39 Steps (Criterion)", "spine": "56", "sort": 56, "year": "1935", "y": 1935, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Robert Donat"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 265, "title": "The Man Who Knew Too Much", "spine": "643", "sort": 643, "year": "1934", "y": 1934, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Leslie Banks, Peter Lorre"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 266, "title": "The Lodger", "spine": "885", "sort": 885, "year": "1927", "y": 1927, "check": true, "credits": [["Director", "Alfred Hitchcock"], ["Cast", "Ivor Novello"]], "genre": "Thriller", "mpaa": "Not Rated"},
+  {"no": 267, "title": "The French Dispatch", "spine": "—", "sort": 9500, "year": "2021", "y": 2021, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Bill Murray"]], "genre": "Comedy", "mpaa": "R"},
+  {"no": 268, "title": "Isle of Dogs", "spine": "—", "sort": 9500, "year": "2018", "y": 2018, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Bryan Cranston"]], "genre": "Comedy", "mpaa": "PG"},
+  {"no": 269, "title": "The Grand Budapest Hotel", "spine": "1025", "sort": 1025, "year": "2014", "y": 2014, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Ralph Fiennes"]], "genre": "Comedy", "mpaa": "R"},
+  {"no": 270, "title": "Fantastic Mr. Fox", "spine": "700", "sort": 700, "year": "2009", "y": 2009, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "George Clooney"]], "genre": "Comedy", "mpaa": "PG"},
+  {"no": 271, "title": "Moonrise Kingdom", "spine": "776", "sort": 776, "year": "2012", "y": 2012, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Jared Gilman, Kara Hayward"]], "genre": "Comedy drama", "mpaa": "PG"},
+  {"no": 272, "title": "The Darjeeling Limited", "spine": "540", "sort": 540, "year": "2007", "y": 2007, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Owen Wilson, Adrien Brody"]], "genre": "Comedy drama", "mpaa": "R"},
+  {"no": 273, "title": "The Royal Tenenbaums", "spine": "157", "sort": 157, "year": "2001", "y": 2001, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Gene Hackman"]], "genre": "Comedy drama", "mpaa": "R"},
+  {"no": 274, "title": "The Life Aquatic with Steve Zissou", "spine": "300", "sort": 300, "year": "2004", "y": 2004, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Bill Murray"]], "genre": "Comedy drama", "mpaa": "R"},
+  {"no": 275, "title": "Rushmore", "spine": "65", "sort": 65, "year": "1998", "y": 1998, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Jason Schwartzman"]], "genre": "Comedy", "mpaa": "R"},
+  {"no": 276, "title": "Bottle Rocket", "spine": "450", "sort": 450, "year": "1996", "y": 1996, "check": true, "credits": [["Director", "Wes Anderson"], ["Cast", "Owen Wilson, Luke Wilson"]], "genre": "Comedy", "mpaa": "R"},
+  {"no": 277, "title": "Life During Wartime", "spine": "574", "sort": 574, "year": "2009", "y": 2009, "check": true, "credits": [["Director", "Todd Solondz"], ["Cast", "Shirley Henderson"]], "genre": "Black comedy", "mpaa": "Not Rated"},
+  {"no": 278, "title": "Happiness", "spine": "—", "sort": 9500, "year": "1998", "y": 1998, "check": true, "credits": [["Director", "Todd Solondz"], ["Cast", "Jane Adams, Philip Seymour Hoffman"]], "genre": "Black comedy", "mpaa": "Not Rated"},
+  {"no": 279, "title": "Eating Raoul", "spine": "625", "sort": 625, "year": "1982", "y": 1982, "check": true, "credits": [["Director", "Paul Bartel"], ["Cast", "Paul Bartel, Mary Woronov"]], "genre": "Black comedy", "mpaa": "R"},
+  {"no": 280, "title": "Hairspray", "spine": "—", "sort": 9500, "year": "1988", "y": 1988, "check": true, "credits": [["Director", "John Waters"], ["Cast", "Ricki Lake, Divine"]], "genre": "Comedy", "mpaa": "PG"},
+  {"no": 281, "title": "Polyester", "spine": "995", "sort": 995, "year": "1981", "y": 1981, "check": true, "credits": [["Director", "John Waters"], ["Cast", "Divine"]], "genre": "Comedy", "mpaa": "R"},
+  {"no": 282, "title": "Desperate Living", "spine": "—", "sort": 9500, "year": "1977", "y": 1977, "check": true, "credits": [["Director", "John Waters"], ["Cast", "Mink Stole"]], "genre": "Black comedy", "mpaa": "NC-17"},
+  {"no": 283, "title": "Female Trouble", "spine": "929", "sort": 929, "year": "1974", "y": 1974, "check": true, "credits": [["Director", "John Waters"], ["Cast", "Divine"]], "genre": "Black comedy", "mpaa": "NC-17"},
+  {"no": 284, "title": "Pink Flamingos", "spine": "—", "sort": 9500, "year": "1972", "y": 1972, "check": true, "credits": [["Director", "John Waters"], ["Cast", "Divine"]], "genre": "Black comedy", "mpaa": "NC-17"},
+  {"no": 285, "title": "Multiple Maniacs", "spine": "863", "sort": 863, "year": "1970", "y": 1970, "check": true, "credits": [["Director", "John Waters"], ["Cast", "Divine"]], "genre": "Black comedy", "mpaa": "Not Rated"},
+  {"no": 286, "title": "Beyond the Valley of the Dolls", "spine": "829", "sort": 829, "year": "1970", "y": 1970, "check": true, "credits": [["Director", "Russ Meyer"], ["Cast", "Dolly Read"]], "genre": "Comedy", "mpaa": "NC-17"},
+  {"no": 287, "title": "Valley of the Dolls", "spine": "835", "sort": 835, "year": "1967", "y": 1967, "check": true, "credits": [["Director", "Mark Robson"], ["Cast", "Patty Duke, Sharon Tate"]], "genre": "Melodrama", "mpaa": "Not Rated"}]);
+  DISCS.slice(171).forEach(d => { EXTRA[d.no] = [d.genre, d.mpaa, ""]; });
   DISCS.forEach(d => { const e = EXTRA[d.no]; d.genre = e[0]; d.mpaa = e[1]; d.blurb = e[2]; });
 
   /* Long-form essay per disc, keyed by shelf number. Blank line = new paragraph; '## ' = subheading; '- ' lines = bullets; *x* = italics. */
@@ -1054,7 +1174,7 @@
   DISCS.forEach(d => { d.long = LONG[d.no] || ""; });
   /* Where each disc lives. no stays a permanent ID; case + shelf say where it sits. shelf "Top" = on top of the case.
      To add a new case or shelf, add a row here: [firstNo, lastNo, case, shelf]. */
-  const LOCATIONS = [[1, 29, 1, 1], [30, 58, 1, 2], [59, 88, 1, 3], [89, 98, 1, 4], [99, 125, 1, 5], [126, 141, 1, 6], [142, 171, 1, "Top"]];
+  const LOCATIONS = [[1, 29, 1, 1], [30, 58, 1, 2], [59, 88, 1, 3], [89, 98, 1, 4], [99, 125, 1, 5], [126, 141, 1, 6], [142, 171, 1, "Top"], [172, 189, 2, "Top"], [190, 208, 2, 1], [209, 227, 2, 2], [228, 245, 2, 3], [246, 266, 2, 4], [267, 287, 2, 5]];
   DISCS.forEach(d => { const r = LOCATIONS.find(r => d.no >= r[0] && d.no <= r[1]); d.cs = r ? r[2] : 0; d.sh = r ? r[3] : ""; });
   const shelfRank = sh => sh === "Top" ? 0 : (parseInt(sh, 10) || 99);
   const locKey = d => d.cs + "|" + d.sh;
@@ -1104,7 +1224,10 @@
   DISCS.forEach(d => { BY_SLUG[slug(d.title)] = d; });
 
   function linksFor(d) {
-    const term = encodeURIComponent(d.title + " Criterion Collection blu-ray");
+    const sp = String(d.spine);
+    const pub = d.pub !== undefined ? d.pub : /^K(ino|\d)/.test(sp) ? "Kino Lorber" : /^AV/.test(sp) ? "Arrow" : /^SF/.test(sp) ? "Shout Factory" : sp === "EAH" ? "Criterion Essential Art House" : /^E\d/.test(sp) ? "Criterion Eclipse" : "Criterion Collection";
+    const format = sp === "EAH" || /^E\d/.test(sp) ? "DVD" : "blu-ray";
+    const term = encodeURIComponent([d.title.replace(/ \((Criterion|Essential Art House)\)$/, ""), pub, format].filter(Boolean).join(" "));
     const ebay = "https://www.ebay.com/sch/i.html?_nkw=" + term + "&LH_Sold=1&LH_Complete=1";
     const amazon = "https://www.amazon.com/s?k=" + term + "&i=movies-tv";
     const t = esc(d.title);
@@ -1511,7 +1634,7 @@
   };
   const WEIGHT = { 89: 3, 90: 3, 91: 3, 92: 3, 93: 4, 94: 4, 95: 1.4, 98: 0.9, 124: 4, 125: 2.5, 126: 1.6, 127: 1.6, 128: 1.6, 129: 1.3, 131: 0.8, 138: 0.8, 139: 0.8, 140: 2.5, 141: 3.5 };
   const FLAT_H = { 132: 6, 133: 2.6, 134: 1.8 };
-  const wt = no => WEIGHT[no] || 1;
+  const wt = no => WEIGHT[no] || DISCS[no - 1].wt || 1;
 
   function layoutRow(items, have, label, open) {
     let html = "";
@@ -1576,11 +1699,14 @@
     lastPer = per;
     let rows = "";
     const bySh = sortEl.value === "shelf";
-    let topRows = "";
+    let topRows = "", casesHtml = "";
     const groups = [];
     list.forEach(d => { const k = bySh ? locKey(d) : "all"; if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k: k, items: [] }); groups[groups.length - 1].items.push(d); });
     if (bySh) {
-      const sr = shelfRows(groups); rows = sr.rows; topRows = sr.top;
+      new Set(groups.map(g => g.items[0].cs)).forEach(cs => {
+        const sr = shelfRows(groups.filter(g => g.items[0].cs === cs));
+        casesHtml += (sr.top ? '<div class="topdeck c' + cs + '">' + sr.top + '</div>' : "") + '<div class="frame">' + sr.rows + '</div>';
+      });
     } else {
       let rowCount = 0;
       groups.forEach(g => {
@@ -1590,7 +1716,7 @@
         }
       });
     }
-    shelfEl.innerHTML = (topRows ? '<div class="topdeck">' + topRows + '</div>' : "") + '<div class="frame">' + rows + '</div>';
+    shelfEl.innerHTML = casesHtml || ((topRows ? '<div class="topdeck">' + topRows + '</div>' : "") + '<div class="frame">' + rows + '</div>');
     shelfEl.hidden = list.length === 0;
     if (typeof paintBars === "function") paintBars();
     captionEl.hidden = list.length === 0;

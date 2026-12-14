@@ -480,7 +480,7 @@
       </h1>
       <div class="mast-side">
         <p class="eyebrow">Home Video Library</p>
-        <p class="lede">Two bookshelves of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
+        <p class="lede">Three bookcases of films on disc. Pull a spine from the shelf, open the case, and rate it inside.</p>
       </div>
     </div>
     <div class="rule2" aria-hidden="true"><i></i></div>
@@ -1289,6 +1289,154 @@
  "Three young women meet fame and pills. Sparkle, Neely, sparkle."
 ];
   DISCS.slice(171).forEach((d, i) => { EXTRA[d.no] = [d.genre, d.mpaa, CASE2_BLURBS[i] || ""]; });
+  /* Case 3. One line per disc, left to right: title|year|director(s)|genre|rating|spine (spine optional). "#x" starts shelf x.
+     Blurbs and essays can be added later; duplicates of titles already on the shelves get " (Case 3)". */
+  (function () {
+    const RATE = { N: "Not Rated" };
+    const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const have = new Set(DISCS.map(d => slug(d.title)));
+    const SRC = `#Top
+Carl Th. Dreyer: My Métier|1995|Torben Skjødt Jensen|Documentary|N
+Gertrud|1964|Carl Th. Dreyer|Drama|N
+Ordet|1955|Carl Th. Dreyer|Drama|N
+Day of Wrath|1943|Carl Th. Dreyer|Historical drama|N
+Vampyr|1932|Carl Th. Dreyer|Horror|N|47
+The Passion of Joan of Arc|1928|Carl Th. Dreyer|Silent drama|N|67
+Grand Illusion|1937|Jean Renoir|War drama|N|1
+Spartacus|1960|Stanley Kubrick|Historical epic|PG-13|105
+Unidentified Ozu Disc (Top 9)||Yasujiro Ozu|Drama|N
+Unidentified Red Disc (Top 10)||||N
+Floating Weeds / A Story of Floating Weeds|1934–1959|Yasujiro Ozu|Drama|N
+Sansho the Bailiff|1954|Kenji Mizoguchi|Drama|N
+Ugetsu|1953|Kenji Mizoguchi|Fantasy drama|N
+Seven Samurai|1954|Akira Kurosawa|Samurai epic|N|2
+Ran|1985|Akira Kurosawa|Samurai epic|R|316
+Kagemusha|1980|Akira Kurosawa|Samurai epic|PG|267
+Sanjuro|1962|Akira Kurosawa|Samurai action|N|55
+Yojimbo|1961|Akira Kurosawa|Samurai action|N|52
+Unidentified Black Disc (Top 18)||||N
+Throne of Blood|1957|Akira Kurosawa|Samurai drama|N|190
+The Sword of Doom|1966|Kihachi Okamoto|Samurai action|N|280
+Rebel Samurai: Sixties Swordplay Classics|1965–1968|Kihachi Okamoto, Masahiro Shinoda, Hideo Gosha, Masaki Kobayashi|Samurai action|N
+The Samurai Trilogy|1954–1956|Hiroshi Inagaki|Samurai epic|N|14–16
+#1
+I Am Curious|1967–1968|Vilgot Sjöman|Drama|NC-17|179
+Louis Malle: The Supplements|||Documentary|N|330
+Au revoir les enfants|1987|Louis Malle|War drama|PG|329
+Lacombe, Lucien|1974|Louis Malle|War drama|R|328
+Murmur of the Heart|1971|Louis Malle|Coming-of-age drama|R
+Unidentified Cream Disc (Shelf 1 · 6)||||N|175
+Brazil|1985|Terry Gilliam|Science fiction|R|51
+Time Bandits|1981|Terry Gilliam|Fantasy comedy|PG|97
+Burden of Dreams|1982|Les Blank|Documentary|N|217
+The Night Porter|1974|Liliana Cavani|Drama|R|59
+Hiroshima mon amour|1959|Alain Resnais|Drama|N|196
+Night and Fog|1956|Alain Resnais|Documentary|N|197
+For All Mankind|1989|Al Reinert|Documentary|PG|54
+General Idi Amin Dada: A Self-Portrait|1974|Barbet Schroeder|Documentary|N|153
+Science Is Fiction: 23 Films by Jean Painlevé|1925–1982|Jean Painlevé|Documentary|N|468
+Unidentified Disc "Ahead in…" (Shelf 1 · 13)||||N
+Unidentified White Disc (Shelf 1 · 14)||||N
+Harold and Maude|1971|Hal Ashby|Black comedy|PG
+If....|1968|Lindsay Anderson|Drama|R|395
+Gimme Shelter|1970|Albert Maysles, David Maysles, Charlotte Zwerin|Documentary|R
+Life of Brian|1979|Terry Jones|Comedy|R|81
+The Ruling Class|1972|Peter Medak|Black comedy|PG
+The Last Temptation of Christ|1988|Martin Scorsese|Drama|R|70
+King of Kings|1961|Nicholas Ray|Historical epic|PG
+The Tin Drum|1979|Volker Schlöndorff|Drama|R|234
+Jubilee|1978|Derek Jarman|Punk drama|N|181
+Sweet Smell of Success|1957|Alexander Mackendrick|Film noir|N|390
+W.R.: Mysteries of the Organism|1971|Dušan Makavejev|Experimental comedy|N|389
+#2
+The 5,000 Fingers of Dr. T (unconfirmed)|1953|Roy Rowland|Fantasy musical|N
+Monsters and Madmen|1958–1959|Henry Cass, Edward L. Cahn, Robert Day, Richard Cunha|Horror anthology|N|384
+Equinox|1970|Jack Woods, Dennis Muren|Horror|PG|233
+Carnival of Souls|1962|Herk Harvey|Horror|N|93
+Fiend Without a Face|1958|Arthur Crabtree|Science fiction|N|92
+The Blob|1958|Irvin S. Yeaworth Jr.|Science fiction|N|91
+Robinson Crusoe on Mars|1964|Byron Haskin|Science fiction|N|404
+Solaris|1972|Andrei Tarkovsky|Science fiction|N|156
+Andrei Rublev|1966|Andrei Tarkovsky|Historical drama|N|84
+Naked Lunch|1991|David Cronenberg|Science fiction|R|220
+Videodrome|1983|David Cronenberg|Science fiction|R|248
+Dead Ringers|1988|David Cronenberg|Psychological thriller|R|21
+Walkabout|1971|Nicolas Roeg|Drama|R
+Peeping Tom|1960|Michael Powell|Psychological thriller|N
+The Tales of Hoffmann|1951|Michael Powell, Emeric Pressburger|Fantasy drama|N|317
+The Small Back Room|1949|Michael Powell, Emeric Pressburger|War drama|N
+The Red Shoes|1948|Michael Powell, Emeric Pressburger|Drama|N|44
+Black Narcissus|1947|Michael Powell, Emeric Pressburger|Drama|N|93
+I Know Where I'm Going!|1945|Michael Powell, Emeric Pressburger|Romantic drama|N
+49th Parallel|1941|Michael Powell|War drama|N
+Jules and Jim|1962|François Truffaut|Romantic drama|N
+The Phantom of Liberty|1974|Luis Buñuel|Surrealist satire|R
+The Discreet Charm of the Bourgeoisie|1972|Luis Buñuel|Surrealist satire|PG|102
+The Milky Way|1969|Luis Buñuel|Surrealist comedy|N|402
+Belle de Jour|1967|Luis Buñuel|Psychological drama|R
+Simon of the Desert|1965|Luis Buñuel|Surrealist comedy|N
+The Exterminating Angel|1962|Luis Buñuel|Surrealist black comedy|N|459
+Viridiana|1961|Luis Buñuel|Drama|N|332
+#3
+The Battle of Algiers|1966|Gillo Pontecorvo|War drama|N
+Short Cuts|1993|Robert Altman|Drama|R
+The Third Man|1949|Carol Reed|Film noir|N|64
+The Killing of a Chinese Bookie|1976|John Cassavetes|Crime drama|R
+A Woman Under the Influence|1974|John Cassavetes|Drama|R
+Faces|1968|John Cassavetes|Drama|N
+Naked|1993|Mike Leigh|Drama|R
+The Killers|1946|Robert Siodmak|Film noir|N
+Do the Right Thing|1989|Spike Lee|Drama|R
+Beastie Boys Video Anthology|2000|Various directors|Music video collection|N
+In the Mood for Love|2000|Wong Kar-wai|Romantic drama|PG|147
+I Fidanzati|1963|Ermanno Olmi|Drama|N
+Il Posto|1961|Ermanno Olmi|Drama|N
+8½|1963|Federico Fellini|Drama|N|140
+La Commare Secca|1962|Bernardo Bertolucci|Crime drama|N
+White Dog|1982|Samuel Fuller|Drama|R|455
+Unidentified Red Disc (Shelf 3 · 17)||||N
+The Unbearable Lightness of Being|1988|Philip Kaufman|Romantic drama|R
+Häxan|1922|Benjamin Christensen|Horror|N|134
+The Rock|1996|Michael Bay|Action thriller|R|108
+Armageddon|1998|Michael Bay|Science fiction|PG-13|40
+Taste of Cherry|1997|Abbas Kiarostami|Drama|PG|45
+Oliver Twist|1948|David Lean|Drama|N|32
+Unidentified Disc (Shelf 3 · 24)||||N|85
+Alphaville|1965|Jean-Luc Godard|Science fiction|N
+Tokyo Drifter|1966|Seijun Suzuki|Yakuza musical|N|39
+Unidentified Blue-Lettered Disc (Shelf 3 · 27)||||N
+Fishing with John|1991|John Lurie|Documentary comedy|N|42
+#4
+John Cassavetes: Five Films|1959–1977|John Cassavetes|Drama|N|250
+Ingmar Bergman: A Film Trilogy|1961–1963|Ingmar Bergman|Drama|N|304
+The Man Who Fell to Earth|1976|Nicolas Roeg|Science fiction|R|104
+Kicking and Screaming|1995|Noah Baumbach|Comedy|R|349
+Chasing Amy|1997|Kevin Smith|Romantic comedy|R
+The Life Aquatic with Steve Zissou|2004|Wes Anderson|Comedy|R|300
+The Royal Tenenbaums|2001|Wes Anderson|Comedy|R|157
+Tunes of Glory|1960|Ronald Neame|Drama|N|225
+Unfaithfully Yours|1948|Preston Sturges|Comedy|N
+Traffic|2000|Steven Soderbergh|Crime drama|R
+Che|2008|Steven Soderbergh|Historical drama|R
+Breathless|1960|Jean-Luc Godard|Crime drama|N
+The Rules of the Game|1939|Jean Renoir|Satirical comedy|N
+The Complete Monterey Pop Festival|1968|D. A. Pennebaker|Documentary|N
+The Spirit of the Beehive|1973|Víctor Erice|Drama|N|351
+Two-Lane Blacktop|1971|Monte Hellman|Drama|R|334
+The Last Emperor|1987|Bernardo Bertolucci|Historical epic|PG-13
+Salò, or the 120 Days of Sodom|1975|Pier Paolo Pasolini|Drama|NC-17|17`;
+    SRC.trim().split("\n").forEach(line => {
+      if (line[0] === "#") return;
+      const f = line.split("|"), no = DISCS.length + 1;
+      let title = f[0];
+      if (have.has(slug(title))) title += " (Case 3)";
+      have.add(slug(title));
+      const sp = f[5] || "—", num = parseInt(sp, 10);
+      DISCS.push({ no: no, title: title, spine: sp, sort: sp === "—" ? 9500 : (num || 9500), check: true, year: f[1] || "—", y: parseInt(f[1], 10) || 0,
+        credits: f[2] ? [["Director", f[2]]] : [] });
+      EXTRA[no] = [f[3] || "", RATE[f[4]] || f[4] || "", ""];
+    });
+  })();
   DISCS.forEach(d => { const e = EXTRA[d.no]; d.genre = e[0]; d.mpaa = e[1]; d.blurb = e[2]; });
 
   /* Long-form essay per disc, keyed by shelf number. Blank line = new paragraph; '## ' = subheading; '- ' lines = bullets; *x* = italics. */
@@ -1296,6 +1444,7 @@
   DISCS.forEach(d => { d.long = LONG[d.no] || ""; });
   /* Where each disc lives. no stays a permanent ID; case + shelf say where it sits. shelf "Top" = on top of the case.
      To add a new case or shelf, add a row here: [firstNo, lastNo, case, shelf]. */
+  const LOCATIONS = [[1, 29, 1, 1], [30, 58, 1, 2], [59, 88, 1, 3], [89, 98, 1, 4], [99, 125, 1, 5], [126, 141, 1, 6], [142, 171, 1, "Top"], [172, 189, 2, "Top"], [190, 208, 2, 1], [209, 227, 2, 2], [228, 245, 2, 3], [246, 266, 2, 4], [267, 287, 2, 5], [288, 310, 3, "Top"], [311, 338, 3, 1], [339, 366, 3, 2], [367, 394, 3, 3], [395, 412, 3, 4]];
   /* Blu-ray unless set otherwise. Essential Art House and Eclipse 13, 37, 39 were DVD releases. */
   DISCS.forEach(d => { d.format = d.format || (/^(EAH|E\d+)$/.test(d.spine) ? "DVD" : "Blu-ray"); });
 
@@ -1327,19 +1476,18 @@
   });
 
   /* Everything else. Multi-film sets and other labels carry their own price; single films assume $39.95.
-     L'Innocente (no. 173) has no known publisher, so it is left unpriced. */
+     L'Innocente (no. 173) has no known publisher, and the case 3 "Unidentified" discs have no known title, so they are left unpriced. */
   const REST_PRICE = { 35: 99.95, 89: 124.95, 90: 124.95, 91: 124.95, 92: 124.95, 93: 124.95, 94: 124.95, 98: 99.95,
     124: 124.95, 125: 79.95, 129: 49.95, 130: 29.95, 131: 29.95, 132: 249.95, 133: 199.95, 138: 29.95, 139: 39.95,
     140: 149.95, 141: 149.95, 172: 49.95, 203: 79.95, 213: 99.95, 214: 99.95, 215: 124.95, 220: 49.95,
     233: 99.95, 240: 99.95, 241: 79.95 };
   const REST_CHECKED = [33, 72, 93, 94, 97, 132, 133, 196, 232, 270, 276];
   DISCS.forEach(d => {
-    if (d.list !== undefined || d.no === 173) return;
+    if (d.list !== undefined || d.no === 173 || /^Unidentified/.test(d.title)) return;
     d.list = REST_PRICE[d.no] || 39.95;
     d.listChecked = REST_CHECKED.includes(d.no);
   });
 
-  const LOCATIONS = [[1, 29, 1, 1], [30, 58, 1, 2], [59, 88, 1, 3], [89, 98, 1, 4], [99, 125, 1, 5], [126, 141, 1, 6], [142, 171, 1, "Top"], [172, 189, 2, "Top"], [190, 208, 2, 1], [209, 227, 2, 2], [228, 245, 2, 3], [246, 266, 2, 4], [267, 287, 2, 5]];
   DISCS.forEach(d => { const r = LOCATIONS.find(r => d.no >= r[0] && d.no <= r[1]); d.cs = r ? r[2] : 0; d.sh = r ? r[3] : ""; });
   const shelfRank = sh => sh === "Top" ? 0 : (parseInt(sh, 10) || 99);
   const locKey = d => d.cs + "|" + d.sh;

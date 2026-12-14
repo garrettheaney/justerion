@@ -218,7 +218,7 @@ aside section:last-child{border-bottom:0}
   <div id="browse" role="group" aria-label="Browse the shelf" hidden></div>
   <p><output id="picked" aria-live="polite"></output></p>
   <label for="why">What’s this about?</label>
-  <select id="why"><option>Let’s discuss it</option><option>I have a recommendation</option><option>Can I borrow it?</option><option>You should upgrade your copy</option><option>Just saying hello</option></select>
+  <select id="why"><option>Let’s discuss it</option><option>I’d like to make an offer</option><option>I have a recommendation</option><option>Can I borrow it?</option><option>You should upgrade your copy</option><option>Just saying hello</option></select>
   <div class="pad">
   <label for="name">Your name</label><input id="name" autocomplete="name">
   <label for="from">Your email</label><input id="from" type="email" autocomplete="email">
@@ -246,6 +246,16 @@ const FORM_ENDPOINT = ""; // paste your Formspree form URL here to send from the
 const INSTAGRAM = "";     // Instagram username, without the @
 const $ = id => document.getElementById(id);
 if (INSTAGRAM) $("ig").innerHTML = '<a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/' + INSTAGRAM + '/">Follow @' + INSTAGRAM + '</a><a class="btn" target="_blank" rel="noopener" href="https://ig.me/m/' + INSTAGRAM + '">Send a DM</a>';
+
+// Arriving from a "Make me an offer" button: fill in the form.
+const params = new URLSearchParams(location.search);
+if (params.get("offer")) {
+  const title = params.get("offer"), format = params.get("format");
+  $("film").value = title;
+  $("why").value = "I’d like to make an offer";
+  $("msg").value = "Hi Justin,\n\nI’d like to offer $____ for your copy of " + title + (format ? " (" + format + ")" : "") + ".";
+  $("picked").textContent = "Selected: " + title;
+}
 
 $("me").onclick = () => $("me").classList.toggle("on");
 

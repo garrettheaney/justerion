@@ -1293,6 +1293,49 @@
   DISCS.forEach(d => { d.long = LONG[d.no] || ""; });
   /* Where each disc lives. no stays a permanent ID; case + shelf say where it sits. shelf "Top" = on top of the case.
      To add a new case or shelf, add a row here: [firstNo, lastNo, case, shelf]. */
+  /* Blu-ray unless set otherwise. Essential Art House and Eclipse 13, 37, 39 were DVD releases. */
+  DISCS.forEach(d => { d.format = d.format || (/^(EAH|E\d+)$/.test(d.spine) ? "DVD" : "Blu-ray"); });
+
+  /* Publisher list price in USD, shelf 1 (December 2026). Replacement value, not resale.
+     Checked against a source: the numbers in LIST_CHECKED. The rest assume Criterion's $39.95 single-film price. */
+  const LIST_PRICE = { 1: 99.95, 20: 59.95, 27: 69.95, 29: 99.95 };
+  const LIST_CHECKED = [1, 4, 14, 17, 20, 27, 28, 29];
+  DISCS.forEach(d => {
+    if (d.no > 29) return;
+    d.list = LIST_PRICE[d.no] || 39.95;
+    d.listChecked = LIST_CHECKED.includes(d.no);
+  });
+
+  /* DVD list prices (December 2026). Checked: Kapò, Eclipse 37 and 39. The rest are estimates. */
+  const ECLIPSE_PRICE = { E13: 59.95, E37: 59.95, E39: 69.95 };
+  /* Out of print, only where a source says so. No flag means unconfirmed, not in print. */
+  const OOP_EAH = ["Kapò", "Gervaise", "Mayerling", "Le Jour se lève", "Last Holiday", "Forbidden Games", "Grand Illusion", "The Tales of Hoffmann", "Variety Lights", "Pygmalion"];
+  DISCS.forEach(d => {
+    const name = d.title.replace(/ \(Essential Art House\)$/, "");
+    if (d.spine === "EAH") {
+      d.list = 19.95;
+      d.listChecked = name === "Kapò";
+      d.oop = OOP_EAH.includes(name);
+    } else if (ECLIPSE_PRICE[d.spine]) {
+      d.list = ECLIPSE_PRICE[d.spine];
+      d.listChecked = d.spine !== "E13";
+      d.oop = d.spine === "E39";
+    }
+  });
+
+  /* Everything else. Multi-film sets and other labels carry their own price; single films assume $39.95.
+     L'Innocente (no. 173) has no known publisher, so it is left unpriced. */
+  const REST_PRICE = { 35: 99.95, 89: 124.95, 90: 124.95, 91: 124.95, 92: 124.95, 93: 124.95, 94: 124.95, 98: 99.95,
+    124: 124.95, 125: 79.95, 129: 49.95, 130: 29.95, 131: 29.95, 132: 249.95, 133: 199.95, 138: 29.95, 139: 39.95,
+    140: 149.95, 141: 149.95, 172: 49.95, 203: 79.95, 213: 99.95, 214: 99.95, 215: 124.95, 220: 49.95,
+    233: 99.95, 240: 99.95, 241: 79.95 };
+  const REST_CHECKED = [33, 72, 93, 94, 97, 132, 133, 196, 232, 270, 276];
+  DISCS.forEach(d => {
+    if (d.list !== undefined || d.no === 173) return;
+    d.list = REST_PRICE[d.no] || 39.95;
+    d.listChecked = REST_CHECKED.includes(d.no);
+  });
+
   const LOCATIONS = [[1, 29, 1, 1], [30, 58, 1, 2], [59, 88, 1, 3], [89, 98, 1, 4], [99, 125, 1, 5], [126, 141, 1, 6], [142, 171, 1, "Top"], [172, 189, 2, "Top"], [190, 208, 2, 1], [209, 227, 2, 2], [228, 245, 2, 3], [246, 266, 2, 4], [267, 287, 2, 5]];
   DISCS.forEach(d => { const r = LOCATIONS.find(r => d.no >= r[0] && d.no <= r[1]); d.cs = r ? r[2] : 0; d.sh = r ? r[3] : ""; });
   const shelfRank = sh => sh === "Top" ? 0 : (parseInt(sh, 10) || 99);
@@ -1345,7 +1388,7 @@
   function linksFor(d) {
     const sp = String(d.spine);
     const pub = d.pub !== undefined ? d.pub : /^K(ino|\d)/.test(sp) ? "Kino Lorber" : /^AV/.test(sp) ? "Arrow" : /^SF/.test(sp) ? "Shout Factory" : sp === "EAH" ? "Criterion Essential Art House" : /^E\d/.test(sp) ? "Criterion Eclipse" : "Criterion Collection";
-    const format = sp === "EAH" || /^E\d/.test(sp) ? "DVD" : "blu-ray";
+    const format = d.format;
     const term = encodeURIComponent([d.title.replace(/ \((Criterion|Essential Art House)\)$/, ""), pub, format].filter(Boolean).join(" "));
     const ebay = "https://www.ebay.com/sch/i.html?_nkw=" + term + "&LH_Sold=1&LH_Complete=1";
     const amazon = "https://www.amazon.com/s?k=" + term + "&i=movies-tv";
@@ -1382,7 +1425,7 @@
   const genreColor = d => GENRE_COLORS[d.genre] || "#9e9e9e";
 
   function metaHtml(d) {
-    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span>' + (d.cs ? '<span title="Where it lives">' + esc(locLabel(d)) + '</span>' : "") + '</p>';
+    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span><span title="Format">' + esc(d.format) + '</span>' + (d.list ? '<span title="Publisher list price, December 2026">List $' + d.list.toFixed(2) + (d.listChecked ? "" : " (estimated)") + '</span>' : "") + (d.oop ? '<span>Out of print</span>' : "") + (d.cs ? '<span title="Where it lives">' + esc(locLabel(d)) + '</span>' : "") + '</p>';
   }
 
   function creditsHtml(d) {

@@ -293,6 +293,8 @@
     .detail:not([hidden]) { animation: none; }
   }
   .snd { flex: none; align-self: center; padding: 0.55rem 0.9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  body.sourced-only .price.est { display: none; }
+  #priceBtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
   .snd:hover { background: var(--ink); color: var(--paper); }
 
   /* ---------- masthead ---------- */
@@ -499,12 +501,17 @@
           <option value="year">Year, oldest first</option>
           <option value="spine">Spine number</option>
           <option value="rating">Your rating, highest first</option>
+          <option value="priceHigh">List price, highest first</option>
+          <option value="priceLow">List price, lowest first</option>
+          <option value="sourced">Sourced prices first</option>
+          <option value="oop">Out of print first</option>
         </select>
       </label>
       <div class="vtoggle" role="group" aria-label="View">
         <button type="button" id="viewShelf" aria-pressed="true">Shelf</button><button type="button" id="viewList" aria-pressed="false">List</button>
       </div>
       <button type="button" class="snd" id="soundBtn" aria-pressed="true">Sound: on</button>
+      <button type="button" class="snd" id="priceBtn" aria-pressed="false">Sourced prices only</button>
       <p class="count" id="status" role="status"></p>
     </div>
 
@@ -1336,6 +1343,18 @@
     d.listChecked = REST_CHECKED.includes(d.no);
   });
 
+  (function () {
+    const btn = document.getElementById("priceBtn"), KEY = "justerion-sourced-only";
+    const set = on => { document.body.classList.toggle("sourced-only", on); btn.setAttribute("aria-pressed", String(on)); };
+    try { set(localStorage.getItem(KEY) === "1"); } catch (e) {}
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      set(on);
+      document.getElementById("sortSelect").dispatchEvent(new Event("change"));
+      try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    });
+  })();
+
   const LOCATIONS = [[1, 29, 1, 1], [30, 58, 1, 2], [59, 88, 1, 3], [89, 98, 1, 4], [99, 125, 1, 5], [126, 141, 1, 6], [142, 171, 1, "Top"], [172, 189, 2, "Top"], [190, 208, 2, 1], [209, 227, 2, 2], [228, 245, 2, 3], [246, 266, 2, 4], [267, 287, 2, 5]];
   DISCS.forEach(d => { const r = LOCATIONS.find(r => d.no >= r[0] && d.no <= r[1]); d.cs = r ? r[2] : 0; d.sh = r ? r[3] : ""; });
   const shelfRank = sh => sh === "Top" ? 0 : (parseInt(sh, 10) || 99);
@@ -1393,7 +1412,13 @@
     const ebay = "https://www.ebay.com/sch/i.html?_nkw=" + term + "&LH_Sold=1&LH_Complete=1";
     const amazon = "https://www.amazon.com/s?k=" + term + "&i=movies-tv";
     const t = esc(d.title);
-    return '<a class="btn" href="' + ebay + '" target="_blank" rel="noopener" aria-label="eBay sold listings for ' + t + '">eBay sold</a>' +
+    /* "Valuable": listed at $99 or more, or out of print. */
+    const offer = d.list >= 99 || d.oop
+      ? '<a class="btn" href="mailto:justin@justerion.com?subject=' + encodeURIComponent("Offer for " + d.title + " (no. " + d.no + ")") +
+        '&body=' + encodeURIComponent("Hi Justin,\n\nI would like to offer $____ for your copy of " + d.title + " (" + d.format + ").\n\n") +
+        '">Make me an offer</a>'
+      : "";
+    return offer + '<a class="btn" href="' + ebay + '" target="_blank" rel="noopener" aria-label="eBay sold listings for ' + t + '">eBay sold</a>' +
            '<a class="btn" href="' + amazon + '" target="_blank" rel="noopener" aria-label="Amazon results for ' + t + '">Amazon</a>';
   }
 
@@ -1425,7 +1450,7 @@
   const genreColor = d => GENRE_COLORS[d.genre] || "#9e9e9e";
 
   function metaHtml(d) {
-    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span><span title="Format">' + esc(d.format) + '</span>' + (d.list ? '<span title="Publisher list price, December 2026">List $' + d.list.toFixed(2) + (d.listChecked ? "" : " (estimated)") + '</span>' : "") + (d.oop ? '<span>Out of print</span>' : "") + (d.cs ? '<span title="Where it lives">' + esc(locLabel(d)) + '</span>' : "") + '</p>';
+    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span><span title="Format">' + esc(d.format) + '</span>' + (d.list ? '<span class="price' + (d.listChecked ? "" : " est") + '" title="Publisher list price, December 2026">List $' + d.list.toFixed(2) + (d.listChecked ? "" : " (estimated)") + '</span>' : "") + (d.oop ? '<span>Out of print</span>' : "") + (d.cs ? '<span title="Where it lives">' + esc(locLabel(d)) + '</span>' : "") + '</p>';
   }
 
   function creditsHtml(d) {
@@ -1623,7 +1648,7 @@
   paintSoundBtn();
 
   document.addEventListener("click", e => {
-    if (e.target.closest && e.target.closest(".dvd, #soundBtn, input, textarea, select, label")) return;
+    if (e.target.closest && e.target.closest(".dvd, #soundBtn, #priceBtn, input, textarea, select, label")) return;
     sndBowl();
   });
 
@@ -1767,6 +1792,15 @@
     document.getElementById("boardTotal").textContent = DISCS.length + " discs";
   }
 
+  /* Unpriced discs go last, as do estimates when only sourced prices are showing. */
+  function priceCmp(a, b, dir) {
+    const only = document.body.classList.contains("sourced-only");
+    const val = d => d.list && (!only || d.listChecked) ? d.list : null;
+    const x = val(a), y = val(b);
+    if (x === null || y === null) return (x === null) - (y === null) || a.no - b.no;
+    return (x - y) * dir || a.no - b.no;
+  }
+
   function sortList(list) {
     const mode = sortEl.value;
     const r = d => ratings[slug(d.title)] || 0;
@@ -1775,7 +1809,11 @@
       title: (a, b) => a.title.localeCompare(b.title),
       year: (a, b) => a.y - b.y || a.no - b.no,
       spine: (a, b) => a.sort - b.sort,
-      rating: (a, b) => r(b) - r(a) || a.no - b.no
+      rating: (a, b) => r(b) - r(a) || a.no - b.no,
+      priceHigh: (a, b) => priceCmp(a, b, -1),
+      priceLow: (a, b) => priceCmp(a, b, 1),
+      sourced: (a, b) => !!b.listChecked - !!a.listChecked || a.no - b.no,
+      oop: (a, b) => !!b.oop - !!a.oop || a.no - b.no
     };
     return list.sort(by[mode]);
   }

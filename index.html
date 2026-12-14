@@ -1398,9 +1398,7 @@
     const t = esc(d.title);
     /* "Valuable": listed at $99 or more, or out of print. */
     const offer = d.list >= 99 || d.oop
-      ? '<a class="btn" href="mailto:justin@justerion.com?subject=' + encodeURIComponent("Offer for " + d.title + " (no. " + d.no + ")") +
-        '&body=' + encodeURIComponent("Hi Justin,\n\nI would like to offer $____ for your copy of " + d.title + " (" + d.format + ").\n\n") +
-        '">Make me an offer</a>'
+      ? '<a class="btn" href="contact.html?offer=' + encodeURIComponent(d.title) + '&format=' + encodeURIComponent(d.format) + '">Make me an offer</a>'
       : "";
     return offer + '<a class="btn" href="' + ebay + '" target="_blank" rel="noopener" aria-label="eBay sold listings for ' + t + '">eBay sold</a>' +
            '<a class="btn" href="' + amazon + '" target="_blank" rel="noopener" aria-label="Amazon results for ' + t + '">Amazon</a>';

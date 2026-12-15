@@ -448,6 +448,14 @@
   .mflat { display: block; }
   .rtv { position: absolute; pointer-events: none; }
   .rtv > * { position: absolute; }
+  .tvjust { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: #f1f1f1; cursor: pointer; pointer-events: auto; overflow: hidden; border-radius: 1px; }
+  .tvjust svg { display: block; height: 100%; width: auto; flex: none; }
+  .tvpend { transform-origin: 200px 285px; }
+  .tvjust.swing .tvpend { animation: tvswing 1.4s ease-out; }
+  @keyframes tvswing { 15% { transform: rotate(16deg); } 35% { transform: rotate(-12deg); } 55% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+  .tvbub { position: relative; margin-left: 0.9em; padding: 0.55em 0.85em; background: #fff; border: 2px solid #000; border-radius: 0.9em; color: #000; font-family: var(--jost); font-weight: 700; line-height: 1.15; text-align: left; }
+  .tvbub::before { content: ""; position: absolute; left: -0.55em; top: 50%; width: 0.8em; height: 0.8em; background: #fff; border-left: 2px solid #000; border-bottom: 2px solid #000; transform: translateY(-50%) rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { .tvjust.swing .tvpend { animation: none; } }
   @media (max-width: 560px) { .rtag { font-size: 0.6rem; } }
   .bookcase .frame + .topdeck, .bookcase .frame + .frame { margin-top: 3rem; }
   /* detail page: every disc gets a yellow square; the spine number goes inside when we have it, otherwise it stays empty to fill in later */
@@ -2314,6 +2322,16 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     });
   }
 
+  /* Justin, from the About page, on the TV. Click him and the Justerion necklace swings. */
+  const JUSTIN_SVG = '<svg viewBox="0 0 400 440" aria-hidden="true"><g stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M48 440C55 350 110 305 165 295H235C290 305 345 350 352 440Z" fill="#000"/><path d="M170 235V300Q200 335 230 300V235Z" fill="#fff"/><ellipse cx="116" cy="178" rx="15" ry="23" fill="#fff"/><ellipse cx="284" cy="178" rx="15" ry="23" fill="#fff"/><path d="M120 135C120 80 280 80 280 135V180C280 240 235 275 200 275S120 240 120 180Z" fill="#fff"/><path d="M115 180C90 100 125 55 175 55C195 28 260 38 270 70C308 82 305 135 285 180C282 150 275 130 262 118C220 140 170 135 150 112C140 135 125 140 115 180Z" fill="#000"/><g fill="none"><path d="M142 153Q161 147 179 154M221 154Q239 147 258 153M147 175Q162 186 177 175M223 175Q238 186 253 175M201 180L195 207Q200 212 207 208M183 237Q200 248 217 237"/></g></g><path d="M170 285Q180 335 200 355Q220 335 230 285" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/><g class="tvpend" color="#000"><circle cx="200" cy="378" r="30" fill="#fff"/><use href="#jmark" x="178" y="356" width="44" height="44"/></g></svg>';
+  const tvScreen = ppi => '<button type="button" class="tvjust" aria-label="Justin says hi. Click to swing his necklace">' + JUSTIN_SVG + '<span class="tvbub" style="font-size:' + px2(2.3 * ppi) + 'px">Hi, I&rsquo;m<br>Justin.</span></button>';
+  const px2 = v => Math.round(v * 100) / 100;
+  roomEl.addEventListener("click", e => {
+    const b = e.target.closest(".tvjust");
+    if (!b) return;
+    b.classList.remove("swing"); void b.offsetWidth; b.classList.add("swing");
+  });
+
   function renderRoom(match) {
     const plan = roomPlan(), g = ROOM.gaps;
     const tvW = ROOM.tvDiag * 0.8716, tvH = ROOM.tvDiag * 0.4903 + 1.2;   // 16:9 panel plus bezel
@@ -2358,12 +2376,12 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     if (pos.tv !== undefined) {
       const sw = ROOM.standW * ppi, sh = ROOM.standH * ppi, tw = tvW * ppi, th = tvH * ppi, neck = 1.4 * ppi;
       html += '<div class="rtv" style="left:' + px(pos.tv * ppi) + 'px;bottom:' + floorH + 'px;width:' + px(sw) + 'px;height:' + px(sh + th + neck) + 'px">' +
-        '<div style="left:0;bottom:' + px(sh - 2) + 'px;width:' + px(sw) + 'px;height:' + px(Math.max(3, 1.2 * ppi)) + 'px;background:#1a1a1a;border-radius:2px"></div>' +
-        '<div style="left:0;bottom:' + px(Math.max(3, 1.5 * ppi)) + 'px;width:' + px(sw) + 'px;height:' + px(sh - Math.max(3, 1.5 * ppi) - 1) + 'px;background:linear-gradient(#161616,#050505);box-shadow:inset 0 0 0 ' + px(Math.max(2, 0.8 * ppi)) + 'px #000"></div>' +
-        '<div style="left:' + px(sw * 0.5 - 0.4 * ppi) + 'px;bottom:' + px(Math.max(3, 1.5 * ppi)) + 'px;width:' + px(0.8 * ppi) + 'px;height:' + px(sh - Math.max(3, 1.5 * ppi)) + 'px;background:#000"></div>' +
-        '<div style="left:' + px(sw * 0.04) + 'px;bottom:0;width:' + px(1.6 * ppi) + 'px;height:' + px(Math.max(3, 1.5 * ppi)) + 'px;background:#000"></div><div style="right:' + px(sw * 0.04) + 'px;bottom:0;width:' + px(1.6 * ppi) + 'px;height:' + px(Math.max(3, 1.5 * ppi)) + 'px;background:#000"></div>' +
+        '<div style="left:0;bottom:' + px(sh - 2) + 'px;width:' + px(sw) + 'px;height:' + px(Math.max(3, 1.2 * ppi)) + 'px;background:#4a3626;border-radius:2px"></div>' +
+        '<div style="left:0;bottom:' + px(Math.max(3, 1.5 * ppi)) + 'px;width:' + px(sw) + 'px;height:' + px(sh - Math.max(3, 1.5 * ppi) - 1) + 'px;background:linear-gradient(#5b4230,#46321f);box-shadow:inset 0 0 0 ' + px(Math.max(2, 0.8 * ppi)) + 'px #3a2a1d"></div>' +
+        '<div style="left:' + px(sw * 0.5 - 0.4 * ppi) + 'px;bottom:' + px(Math.max(3, 1.5 * ppi)) + 'px;width:' + px(0.8 * ppi) + 'px;height:' + px(sh - Math.max(3, 1.5 * ppi)) + 'px;background:#3a2a1d"></div>' +
+        '<div style="left:' + px(sw * 0.04) + 'px;bottom:0;width:' + px(1.6 * ppi) + 'px;height:' + px(Math.max(3, 1.5 * ppi)) + 'px;background:#2c2016"></div><div style="right:' + px(sw * 0.04) + 'px;bottom:0;width:' + px(1.6 * ppi) + 'px;height:' + px(Math.max(3, 1.5 * ppi)) + 'px;background:#2c2016"></div>' +
         '<div style="left:' + px((sw - 9 * ppi) / 2) + 'px;bottom:' + px(sh) + 'px;width:' + px(9 * ppi) + 'px;height:' + px(neck) + 'px;background:#111"></div>' +
-        '<div style="left:' + px((sw - tw) / 2) + 'px;bottom:' + px(sh + neck) + 'px;width:' + px(tw) + 'px;height:' + px(th) + 'px;background:#0b0b0b;border-radius:3px;padding:' + px(0.6 * ppi) + 'px;box-sizing:border-box"><div style="width:100%;height:100%;background:linear-gradient(115deg,rgba(255,255,255,.14) 0 22%,transparent 22% 100%),linear-gradient(#1d2a38,#0a1017);border-radius:1px"></div></div></div>';
+        '<div style="left:' + px((sw - tw) / 2) + 'px;bottom:' + px(sh + neck) + 'px;width:' + px(tw) + 'px;height:' + px(th) + 'px;background:#0b0b0b;border-radius:3px;padding:' + px(0.45 * ppi) + 'px;box-sizing:border-box">' + tvScreen(ppi) + '</div></div>';
       html += '<div class="rlabel" style="left:' + px((pos.tv + ROOM.standW / 2) * ppi) + 'px;bottom:8px"><b>TV</b><span>' + ROOM.tvDiag + '&Prime; on stand</span></div>';
     }
     html += '<div class="rscale" style="right:14px;top:0.6rem"><i style="width:' + px(12 * ppi) + 'px"></i>1 ft</div>';

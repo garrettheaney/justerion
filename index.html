@@ -439,13 +439,16 @@
   .mframe { box-sizing: border-box; background: #000; border-style: solid; border-color: #000; box-shadow: inset 0 0 14px rgba(0,0,0,.7), 0 6px 10px -4px rgba(0,0,0,.45); overflow: hidden; }
   .mrow { box-sizing: border-box; display: flex; align-items: flex-end; overflow: hidden; border-bottom-style: solid; border-bottom-color: #141414; }
   .mrow:last-child { border-bottom: 0; }
-  .mb { display: block; flex: none; box-sizing: border-box; border-right: 1px solid rgba(0,0,0,.4); }
+  .mb { display: block; flex: none; box-sizing: border-box; border-right: 1px solid rgba(0,0,0,.4); background:
+    linear-gradient(#111, #111) 50% 30% / 1px 52% no-repeat,
+    radial-gradient(circle at 50% 19%, #111 0 1.3px, transparent 1.7px),
+    linear-gradient(#111 0 8%, transparent 8%), #f7f6f1; }
   .mb.dim { opacity: .16; }
   .mb, .mbox, .mstack { min-width: 0; }
   .mtopper { display: flex; align-items: flex-end; margin-bottom: 1px; width: 100%; box-sizing: border-box; }
   .mbox { display: flex; align-items: flex-end; flex: none; background: #0a0a0a; border-radius: 2px 2px 0 0; }
   .mstack { display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; flex: none; }
-  .mflat { display: block; }
+  .mflat { display: block; background: #f7f6f1; box-shadow: inset 0 -1px 0 #111, inset 0 1px 0 #111; }
   .rtv { position: absolute; pointer-events: none; }
   .rtv > * { position: absolute; }
   @media (max-width: 560px) { .rtag { font-size: 0.6rem; } }
@@ -2331,12 +2334,12 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     const floorH = 62, headH = 40, sceneW = Math.max(W, total * ppi), sceneH = headH + tall * ppi + floorH;
     const fr = Math.max(3, ROOM.frame * ppi), board = Math.max(2, 0.9 * ppi);
     const bar = d => {
-      const c = genreColor(d), w = Math.max(2, wt(d.no) * ROOM.spine * ppi);
-      return '<i class="mb' + (match && !match.has(d.no) ? " dim" : "") + '" title="' + esc(d.title) + '" style="flex:' + px(w) + ' ' + px(w) + ' ' + px(w) + 'px;width:' + px(w) + 'px;height:' + px(ROOM.discH * ppi) + 'px;background:linear-gradient(#f1efe8 0 13%,' + c + ' 13% 100%)"></i>';
+      const w = Math.max(2, wt(d.no) * ROOM.spine * ppi);
+      return '<i class="mb' + (match && !match.has(d.no) ? " dim" : "") + '" title="' + esc(d.title) + '" style="flex:' + px(w) + ' ' + px(w) + ' ' + px(w) + 'px;width:' + px(w) + 'px;height:' + px(ROOM.discH * ppi) + 'px;"></i>';
     };
     const item = it => {
       if (it.t === "d") return bar(it.d);
-      if (it.t === "s") return '<div class="mstack" style="flex:' + px(it.w * ppi) + ' ' + px(it.w * ppi) + ' ' + px(it.w * ppi) + 'px;width:' + px(it.w * ppi) + 'px;height:' + px(ROOM.discH * ppi) + 'px">' + it.ds.map(d => '<i class="mflat' + (match && !match.has(d.no) ? " dim mb" : "") + '" title="' + esc(d.title) + '" style="height:' + px(Math.max(2, (FLAT_H[d.no] || 1.7) * 0.28 * ppi)) + 'px;background:' + genreColor(d) + '"></i>').join("") + '</div>';
+      if (it.t === "s") return '<div class="mstack" style="flex:' + px(it.w * ppi) + ' ' + px(it.w * ppi) + ' ' + px(it.w * ppi) + 'px;width:' + px(it.w * ppi) + 'px;height:' + px(ROOM.discH * ppi) + 'px">' + it.ds.map(d => '<i class="mflat' + (match && !match.has(d.no) ? " dim mb" : "") + '" title="' + esc(d.title) + '" style="height:' + px(Math.max(2, (FLAT_H[d.no] || 1.7) * 0.28 * ppi)) + 'px"></i>').join("") + '</div>';
       return '<div class="mbox" style="box-sizing:border-box;flex:' + px(it.w * ppi) + ' ' + px(it.w * ppi) + ' ' + px(it.w * ppi) + 'px;height:' + px((ROOM.discH + 0.8) * ppi) + 'px;padding:0 ' + px(0.3 * ppi) + 'px">' + it.ds.map(bar).join("") + '</div>';
     };
     let html = '<div class="rscroll"><div class="rscene" style="width:' + px(sceneW) + 'px;height:' + px(sceneH) + 'px">';

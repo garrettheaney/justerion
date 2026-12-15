@@ -1618,6 +1618,17 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     });
   })();
   DISCS.forEach(d => { const e = EXTRA[d.no]; d.genre = e[0]; d.mpaa = e[1]; d.blurb = e[2]; });
+  /* Runtime (minutes, whole set for boxes) and original language, in disc-number order: one letter + minutes per disc.
+     x = language not known, 0 = runtime not known; those are simply left off the profile. */
+  const LANGS = { e: "English", j: "Japanese", f: "French", i: "Italian", g: "German", s: "Spanish", r: "Russian", b: "Bengali", p: "Polish", w: "Swedish", d: "Danish", c: "Czech", m: "Chinese", u: "Portuguese", a: "Persian", o: "Multiple languages" };
+  "f309 f100 s94 r163 r107 r167 r205 r95 j114 j140 j91 j83 j109 j123 j88 j99 j103 j183 j133 j579 j72 j147 j130 j89 j93 j120 j358 j186 j510 b120 b117 b131 b93 b100 b337 e124 e124 e160 e120 e216 e141 e92 e85 e97 e96 e100 e94 e109 e96 e100 e78 e86 e81 e73 e110 e85 e92 e70 e171 e140 e137 e111 e105 e99 e89 e108 e94 e95 e95 e116 e112 e90 e86 e106 e110 e68 e107 e121 e99 e77 e90 e133 e92 e121 e102 e94 f110 g73 o0 o0 o0 o0 f0 f0 f105 f90 f99 f0 f201 f121 f140 f145 f105 f118 f90 f95 f96 e99 f95 f110 f91 e105 e108 e93 e137 e124 e125 e87 e87 e72 e95 e82 e68 e0 e0 j0 j0 g0 e140 g106 g106 f0 m0 e98 e129 e91 e210 g77 g203 g0 g0 c88 i118 f105 j119 i138 e86 j110 e86 e133 f95 f93 f116 i93 e161 e88 j139 f86 p104 i108 e96 e163 j143 f99 u107 w91 j88 e92 p94 f114 f96 i237 i129 e130 o156 i187 i117 e101 e133 e133 e100 e104 e163 e159 e185 e95 e88 e85 e115 j124 j96 j102 j148 j143 j113 j94 j136 j115 j108 j119 j180 j143 j206 j139 j110 j207 j143 j88 e158 g128 e145 g125 g0 g0 g0 e108 g123 g93 g212 g0 g124 g89 g142 g106 g87 g117 g98 e111 i126 i122 i143 i98 i0 i117 i123 i128 i129 i138 i174 i0 i0 e163 e118 i89 w101 e96 e100 e115 e87 e103 e92 e180 e147 e134 e135 e124 e120 e124 e89 e101 e130 e120 e96 e86 e75 e92 e108 e101 e99 e87 e94 e91 e110 e119 e93 e91 e98 e134 e83 e92 e86 e90 e89 e93 e96 e109 e123 d90 d119 d126 d97 g73 f110 f114 e197 j0 x0 j0 j124 j96 j207 j162 j180 j96 j110 x0 j110 j120 j0 j358 w121 f0 f104 f138 f118 x0 e142 e116 e95 e118 f90 f32 e80 e90 f0 x0 x0 e91 e111 e91 e94 e154 e164 e168 g142 e106 e96 o84 e89 e0 e82 e78 e74 e86 e110 r167 r205 e115 e87 e115 e100 e101 e133 e106 e133 e100 e91 e123 f105 f104 f102 f102 f100 s45 s94 s91 f121 e188 e104 e109 e155 e130 e131 e103 e120 e0 m98 i77 i93 i138 i85 e90 x0 e171 w105 e136 e151 a95 e116 x0 f99 j83 x0 e0 e0 w0 e139 e96 e113 e119 e110 e107 e105 e147 s268 f90 f110 e0 s98 e102 e163 i117 e140 e102 e137 e94 e97 e108 e129 e122 j0 e103 e107 i87 i126 i98 e89 e97 e95 e106 e97 e96 e101 i105 i82 x0 e94 e94 e95 e95 e91 e117 e105 e104 j124 e111 e93 e87 e93 e108 e103 e90 e84 e87 e99 e98 e113 e102 e98 e95 e99 e109 e92 e96 e89 e88 e95 e91 e382 i97 g158 g107 g95 e101 e183 e128 e109 g94 e159 e116 e146 e136 e149 e153 e197 e62 s123 e90 s105 s114 s125 s95 j0 j77 j0 j0 e105 e96 e86 e80 e94 e0 e97 e98 e91 e88 e100 e88 e86 e92 e91 e95 e87 e95 e0 e97 e94 e92 e92 e80 e0 e110 e117 e132 e113 e83 x0 e157 e175 e178 e132 e99 e117 e0 e119 e93 e88 e82 e96 e0 e105 e95 e92 r29 e90 e88 e107 e123 e126 e91 x0 e86 e97 e108 e124 e114 e116 e105 e114 e112 e105 e114 e91 m191 w149 i125 e183 e0".split(" ").forEach((t, i) => {
+    const d = DISCS[i];
+    if (!d) return;
+    if (LANGS[t[0]]) d.lang = LANGS[t[0]];
+    if (+t.slice(1) > 0) d.runtime = +t.slice(1);
+  });
+  const runtimeText = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
+
   /* Case 3 second copies reuse the blurb of the disc they duplicate. */
   DISCS.forEach(d => {
     if (d.blurb || !/ \(Case [34]\)$/.test(d.title)) return;
@@ -1766,7 +1777,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
   const genreColor = d => GENRE_COLORS[d.genre] || "#9e9e9e";
 
   function metaHtml(d) {
-    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span><span title="Format">' + esc(d.format) + '</span>' + (d.list ? '<span title="Publisher list price, December 2026">List $' + d.list.toFixed(2) + (d.listChecked ? "" : " (estimated)") + '</span>' : "") + (d.oop ? '<span>Out of print</span>' : "") + (d.cs ? '<span title="Where it lives">' + esc(locLabel(d)) + '</span>' : "") + '</p>';
+    return '<p class="meta"><span>' + esc(d.year) + '</span><span>' + esc(d.genre) + '</span><span class="mpaa" title="MPAA rating">' + esc(d.mpaa) + '</span><span title="Format">' + esc(d.format) + '</span>' + (d.runtime ? '<span title="Runtime">' + esc(runtimeText(d.runtime)) + '</span>' : '') + (d.lang ? '<span title="Original language">' + esc(d.lang) + '</span>' : '') + (d.list ? '<span title="Publisher list price, December 2026">List $' + d.list.toFixed(2) + (d.listChecked ? "" : " (estimated)") + '</span>' : "") + (d.oop ? '<span>Out of print</span>' : "") + (d.cs ? '<span title="Where it lives">' + esc(locLabel(d)) + '</span>' : "") + '</p>';
   }
 
   function creditsHtml(d) {
@@ -2224,7 +2235,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     const q = qEl.value.trim().toLowerCase();
     const list = sortList(DISCS.filter(d => {
       if (!q) return true;
-      const hay = (d.title + " " + spineNo(d) + " " + pubOf(d) + " " + d.year + " " + (d.genre || "") + " " + locLabel(d) + " " + (d.mpaa || "") + " " + (d.blurb || "") + " " + (d.long || "") + " " + d.credits.map(c => c[1]).join(" ")).toLowerCase();
+      const hay = (d.title + " " + spineNo(d) + " " + pubOf(d) + " " + d.year + " " + (d.genre || "") + " " + locLabel(d) + " " + (d.mpaa || "") + " " + (d.lang || "") + " " + (d.blurb || "") + " " + (d.long || "") + " " + d.credits.map(c => c[1]).join(" ")).toLowerCase();
       return hay.includes(q);
     }));
 

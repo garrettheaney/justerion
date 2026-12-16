@@ -468,6 +468,11 @@
   .ckey li { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.82rem; line-height: 1.3; }
   .ckey li button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .ckey li button:hover { color: var(--red); }
+  .gpanel { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1rem; margin-top: 1rem; padding: 0.6rem 0.9rem; max-height: 18rem; overflow-y: auto; border: 1px solid var(--ink); }
+  .gpanel[hidden] { display: none; }
+  .gpanel button { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0; border: 0; background: none; font: inherit; font-size: 0.85rem; color: inherit; text-align: left; cursor: pointer; }
+  .gpanel button:hover { color: var(--red); }
+  .gpanel span { opacity: .55; }
   .gclear { padding: 0.4rem 0.75rem; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .gclear[hidden] { display: none; }
   .ckey li i { flex: none; width: 1rem; height: 1rem; border-radius: 2px; }
@@ -567,6 +572,7 @@
       <button type="button" class="gclear" id="genreClear" hidden></button>
     </div>
 
+    <div class="gpanel" id="genrePanel" role="group" aria-label="Show only one genre" hidden></div>
     <div class="casebar" id="caseBar" hidden></div>
     <div class="roomview" id="roomView" hidden></div>
     <details class="ckey" id="colorKey" hidden><summary>Color key</summary><ul></ul></details>
@@ -2424,15 +2430,26 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
   /* Genre in the Sort menu: "g:<name>" shows only that genre, kept in shelf order. */
   const pickedGenre = () => sortEl.value.indexOf("g:") === 0 ? sortEl.value.slice(2) : "";
   const genreClear = document.getElementById("genreClear");
+  /* The Sort menu holds one "Show only one genre" entry; the full list opens in a panel only when it is chosen. */
+  const genrePanel = document.getElementById("genrePanel");
+  const genreOption = new Option("", "g:");   // added to the menu once a genre is picked
+  let lastSort = sortEl.value;
   (function () {
     const n = {};
     DISCS.forEach(d => { if (d.genre) n[d.genre] = (n[d.genre] || 0) + 1; });
-    const group = document.createElement("optgroup");
-    group.label = "Show only one genre";
-    Object.keys(n).sort((a, b) => a.localeCompare(b)).forEach(g => group.appendChild(new Option(g + " (" + n[g] + ")", "g:" + g)));
-    sortEl.appendChild(group);
+    sortEl.add(new Option("Show only one genre\u2026", "pick"));
+    genrePanel.innerHTML = Object.keys(n).sort((a, b) => a.localeCompare(b)).map(g => '<button type="button" data-genre="' + esc(g) + '">' + esc(g) + ' <span>' + n[g] + '</span></button>').join("");
     fillColorKey();
   })();
+  function pickGenre(g) {
+    genreOption.value = "g:" + g;
+    genreOption.text = "Only: " + g;
+    if (!genreOption.parentNode) sortEl.add(genreOption);
+    sortEl.value = lastSort = genreOption.value;
+    genrePanel.hidden = true;
+    qEl.value = ""; focusCase = null; setView("list");
+    document.querySelector(".toolbar").scrollIntoView({ block: "start" });
+  }
 
   function render() {
     const q = qEl.value.trim().toLowerCase();
@@ -2669,7 +2686,10 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
   });
 
   qEl.addEventListener("input", render);
-  sortEl.addEventListener("change", render);
+  sortEl.addEventListener("change", () => {
+    if (sortEl.value === "pick") { sortEl.value = lastSort; genrePanel.hidden = false; return; }
+    lastSort = sortEl.value; genrePanel.hidden = true; render();
+  });
   const viewShelfBtn = document.getElementById("viewShelf"), viewListBtn = document.getElementById("viewList"), viewRoomBtn = document.getElementById("viewRoom");
   function setView(m) {
     viewMode = m;
@@ -2699,11 +2719,12 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
   viewListBtn.setAttribute("aria-pressed", String(viewMode === "list"));
   keyEl.addEventListener("click", e => {
     const b = e.target.closest("button[data-genre]"); if (!b) return;
-    sortEl.value = "g:" + b.dataset.genre;
-    qEl.value = ""; focusCase = null; setView("list");
-    document.querySelector(".toolbar").scrollIntoView({ block: "start" });
+    pickGenre(b.dataset.genre);
   });
-  genreClear.addEventListener("click", () => { sortEl.value = "shelf"; render(); });
+  genrePanel.addEventListener("click", e => { const b = e.target.closest("button[data-genre]"); if (b) pickGenre(b.dataset.genre); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") genrePanel.hidden = true; });
+  [viewShelfBtn, viewRoomBtn, viewListBtn].forEach(b => b.addEventListener("click", () => { genrePanel.hidden = true; }));
+  genreClear.addEventListener("click", () => { sortEl.value = lastSort = "shelf"; render(); });
   window.addEventListener("hashchange", route);
 
   render();

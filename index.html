@@ -476,6 +476,18 @@
   .gclear { padding: 0.4rem 0.75rem; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; font-family: var(--jost); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .gclear[hidden] { display: none; }
   .ckey li i { flex: none; width: 1rem; height: 1rem; border-radius: 2px; }
+  /* Desktop: a case too wide for the page spreads toward the window edges and slims its spines to fit. */
+  .bookcase .fit { position: relative; left: 50%; transform: translateX(-50%); width: var(--fitw); box-sizing: border-box; }
+  .fit .row { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .fit .books.phys { gap: 2px; }
+  .fit .books.phys > .dvd, .fit .boxgrp > .dvd { min-width: 0; }
+  .fit .boxgrp { gap: 2px !important; padding-left: 0.2rem !important; padding-right: 0.2rem !important; }
+  .fit .dvd { container-type: inline-size; }
+  .fit .dvd:not(.flat) .n { font-size: min(0.72rem, 40cqw); padding-left: 1px; padding-right: 1px; }
+  .fit .dvd:not(.flat) .lg { width: min(1.35rem, 80cqw); height: min(1.35rem, 80cqw); }
+  .fit .dvd:not(.flat) .t { font-size: clamp(0.62rem, 50cqw, 0.82rem); letter-spacing: 0.04em; white-space: nowrap; text-overflow: ellipsis; }
+  .fit .dvd:not(.flat) .yr { font-size: min(0.6rem, 36cqw); letter-spacing: 0; }
+  .fit .dvd:not(.flat) .yr.long { display: none; }
 </style>
 </head>
 <body>
@@ -561,7 +573,7 @@
           <option value="rating">Your rating, highest first</option>
           <option value="priceHigh">List price, highest first</option>
           <option value="priceLow">List price, lowest first</option>
-          <option value="oop">Out of print first</option>
+          <option value="oop">Show only out of print</option>
         </select>
       </label>
       <div class="vtoggle" role="group" aria-label="View">
@@ -2205,7 +2217,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
       rating: (a, b) => r(b) - r(a) || a.no - b.no,
       priceHigh: (a, b) => priceCmp(a, b, -1),
       priceLow: (a, b) => priceCmp(a, b, 1),
-      oop: (a, b) => !!b.oop - !!a.oop || a.no - b.no
+      oop: (a, b) => by.shelf(a, b)
     };
     by.genre = (a, b) => (a.genre || "~").localeCompare(b.genre || "~") || a.title.localeCompare(b.title);
     return list.sort(by[mode] || by.shelf);
@@ -2451,11 +2463,23 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     document.querySelector(".toolbar").scrollIntoView({ block: "start" });
   }
 
+  function fitShelves() {
+    const desktop = window.matchMedia("(min-width: 900px)").matches;
+    shelfEl.querySelectorAll(".frame").forEach(f => {
+      f.classList.remove("fit");
+      if (!desktop || !Array.from(f.querySelectorAll(".books.phys")).some(b => b.scrollWidth > b.clientWidth + 2)) return;
+      f.style.setProperty("--fitw", Math.min(document.documentElement.clientWidth - 24, 1700) + "px");
+      f.classList.add("fit");
+    });
+  }
+  window.addEventListener("resize", () => { if (viewMode === "shelf" && !listView.hidden) fitShelves(); });
+
   function render() {
     const q = qEl.value.trim().toLowerCase();
     const list = sortList(DISCS.filter(d => {
       if (viewMode === "shelf" && focusCase && d.cs !== focusCase) return false;
       if (pickedGenre() && d.genre !== pickedGenre()) return false;
+      if (sortEl.value === "oop" && !d.oop) return false;
       if (!q) return true;
       const hay = (d.title + " " + spineNo(d) + " " + pubOf(d) + " " + d.year + " " + (d.genre || "") + " " + locLabel(d) + " " + (d.mpaa || "") + " " + (d.lang || "") + " " + (d.blurb || "") + " " + (d.long || "") + " " + d.credits.map(c => c[1]).join(" ")).toLowerCase();
       return hay.includes(q);
@@ -2470,7 +2494,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     if (viewMode === "room") {
       wasRoom = true;
       shelfEl.hidden = true; captionEl.hidden = true; emptyEl.hidden = list.length > 0;
-      renderRoom(q || pickedGenre() ? new Set(list.map(d => d.no)) : null);
+      renderRoom(q || pickedGenre() || sortEl.value === "oop" ? new Set(list.map(d => d.no)) : null);
       statusEl.textContent = list.length === DISCS.length ? DISCS.length + " discs" : list.length + " of " + DISCS.length + " discs";
       updateBoard();
       return;
@@ -2480,7 +2504,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
       let html = "", lastK = null;
       list.forEach(d => {
         const byGenre = sortEl.value === "genre";
-        const k = byGenre ? (d.genre || "No genre") : sortEl.value === "shelf" || pickedGenre() ? locKey(d) : "all";
+        const k = byGenre ? (d.genre || "No genre") : sortEl.value === "shelf" || sortEl.value === "oop" || pickedGenre() ? locKey(d) : "all";
         if (k !== lastK && k !== "all") html += '<div class="loclabel">' + esc(byGenre ? k : locLabel(d)) + '</div>';
         lastK = k;
         html += spineHtml(d, { flat: true, meta: true, h: 0 });
@@ -2493,7 +2517,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     const per = perRow();
     lastPer = per;
     let rows = "";
-    const bySh = sortEl.value === "shelf" || !!pickedGenre();
+    const bySh = sortEl.value === "shelf" || sortEl.value === "oop" || !!pickedGenre();
     let topRows = "", casesHtml = "";
     const groups = [];
     list.forEach(d => { const k = bySh ? locKey(d) : "all"; if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k: k, items: [] }); groups[groups.length - 1].items.push(d); });
@@ -2513,6 +2537,7 @@ The Godfather Trilogy|1972–1990|Francis Ford Coppola|Crime drama|R||Paramount`
     }
     shelfEl.innerHTML = casesHtml || ((topRows ? '<div class="topdeck">' + topRows + '</div>' : "") + '<div class="frame">' + rows + '</div>');
     shelfEl.hidden = list.length === 0;
+    fitShelves();
     if (typeof paintBars === "function") paintBars();
     captionEl.hidden = list.length === 0;
     idleCaption();
